@@ -7,14 +7,10 @@
 <link rel="icon" href="data:," />
 <title>MASH Robot</title>
 <style>
-  button { min-height: 2.75rem; }
-  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-</style>
-<style>
   :root{
     --ink:#eaf4ff; --muted:#a9c6e2; --blue:#38b6ff; --blue-deep:#0b6fd6;
     --gold:#e3ac1e; --green:#16b364;
-    --card:rgba(8,30,56,.78); --line:rgba(120,190,255,.28);
+    --card:rgba(8,30,56,.85); --line:rgba(120,190,255,.28);
   }
   *{box-sizing:border-box}
   html,body{margin:0;min-height:100%}
@@ -27,24 +23,28 @@
       radial-gradient(620px 440px at 6% 104%, rgba(227,172,30,.15), transparent 60%),
       linear-gradient(180deg,#04101f,#071a30 55%,#04101f);
     overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
+  /* Neeli lehren SAB ke peeche — pehle ye z-index 5 par stage aur
+     buttonon ke UPAR thi, is liye writing aur tasveer aapas mein
+     takrati / titar-bitar lagti thi. Ab lehren sirf pas-e-manzar hain. */
+  #waves{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
   main{
-    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-    justify-content:flex-start;gap:12px;padding:14px 14px 26px;position:relative;
-  }
-  main::before{
-    content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
-    background-image:radial-gradient(rgba(120,190,255,.22) 1.3px, transparent 1.4px);
-    background-size:26px 26px;
-    -webkit-mask-image:radial-gradient(75% 62% at 50% 42%, #000 25%, transparent 78%);
-            mask-image:radial-gradient(75% 62% at 50% 42%, #000 25%, transparent 78%);
+    position:relative;z-index:1;max-width:560px;margin:0 auto;min-height:100dvh;
+    display:flex;flex-direction:column;align-items:stretch;
+    gap:10px;padding:14px 14px 22px;
   }
 
+  /* Jawab wala dabba: sticky NAHI (sticky scroll par doosri writing
+     ke upar charh jata tha). Jagah pehle se mukhtas hai taake jawab
+     badalne par neeche ki cheezein uchlein nahi. */
   .bubble{
-    position:sticky;top:8px;z-index:6;max-width:min(94vw,540px);width:max-content;
-    background:var(--card);border:1.5px solid var(--line);border-radius:18px;
-    padding:12px 18px;font-size:clamp(16px,4.4vw,20px);font-weight:600;text-align:center;
-    line-height:1.45;backdrop-filter:blur(8px);box-shadow:0 14px 34px rgba(0,0,0,.45);
+    position:relative;background:var(--card);border:1.5px solid var(--line);
+    border-radius:18px;padding:12px 16px;min-height:4.6em;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(16px,4.4vw,20px);font-weight:600;text-align:center;line-height:1.45;
+    overflow-wrap:anywhere;box-shadow:0 14px 34px rgba(0,0,0,.45);
   }
   .bubble::after{
     content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;
@@ -52,18 +52,20 @@
     border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);
     border-bottom-right-radius:4px;
   }
-  .bubble.pop{animation:bubblePop .45s ease}
-  @keyframes bubblePop{0%{transform:scale(.92)}55%{transform:scale(1.04)}100%{transform:scale(1)}}
-  .heard{margin:0;color:var(--muted);font-size:14.5px;text-align:center;position:relative;z-index:6;min-height:1.4em;max-width:52ch}
-  .heard b{color:var(--blue)}
+  /* "Aap ne kaha" wali line: do line ki jagah hamesha mukhtas,
+     lambi baat kat kar aaye gi, layout nahi hile ga. */
+  .heard{
+    margin:0;color:var(--muted);font-size:14.5px;text-align:center;
+    min-height:2.7em;line-height:1.35;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .heard span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .heard b{color:var(--blue);font-weight:600}
 
-  /* neeli lehren — jab Babar bolein ya robot bole, poori screen par */
-  #waves{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-
-  /* ---- rubdaar stage: asal tasveer wala chrome robot ---- */
   .stage{
-    position:relative;width:min(94vw,540px,50dvh);aspect-ratio:1/1;z-index:1;flex:none;
-    border-radius:28px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    position:relative;width:min(100%,440px,46dvh);aspect-ratio:1/1;flex:none;
+    margin:0 auto;border-radius:28px;overflow:hidden;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
     border:1.5px solid rgba(140,205,255,.35);
     box-shadow:0 30px 70px rgba(0,0,0,.6), 0 0 0 6px rgba(30,155,255,.07), 0 0 70px rgba(30,155,255,.28);
     background:#dfe9f2;
@@ -77,8 +79,6 @@
   .stage::after{content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,transparent 62%,rgba(4,18,36,.55) 100%),
                radial-gradient(120% 90% at 58% 26%,transparent 55%,rgba(4,18,36,.28) 100%)}
-
-  /* neeli aankhon ki chamak — tasveer ki aankhon par */
   .eyeGlow{position:absolute;width:7.5%;aspect-ratio:1.7;border-radius:50%;pointer-events:none;z-index:2;
     background:radial-gradient(closest-side,rgba(190,240,255,.95),rgba(56,182,255,.75) 45%,rgba(11,111,214,0) 78%);
     mix-blend-mode:screen;animation:eyePulse 2.6s ease-in-out infinite}
@@ -86,31 +86,24 @@
   .eyeGlow.r{left:61.9%;top:24.6%;animation-delay:.25s}
   @keyframes eyePulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.22)}}
   .stage.power .eyeGlow,.stage.speaking .eyeGlow{opacity:1;transform:scale(1.65)}
-
-  /* seenay ka core */
   .coreGlow{position:absolute;left:57%;top:79%;width:17%;aspect-ratio:1;z-index:2;pointer-events:none;
     transform:translate(-50%,-50%);border-radius:50%;mix-blend-mode:screen;
     background:radial-gradient(closest-side,rgba(255,246,207,.9),rgba(242,201,76,.55) 42%,rgba(22,179,100,.28) 62%,transparent 76%);
     animation:corePulse 2.4s ease-in-out infinite}
   @keyframes corePulse{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.92)}
                        50%{opacity:.95;transform:translate(-50%,-50%) scale(1.08)}}
-
-  /* roshni ki lehar jo jism par phirti hai */
   .sweep{position:absolute;top:-10%;bottom:-10%;width:26%;left:0;z-index:2;pointer-events:none;
     background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),rgba(140,220,255,.35),transparent);
     transform:translateX(-160%) skewX(-14deg);mix-blend-mode:screen;
     animation:sweepMove 6.5s ease-in-out infinite}
   @keyframes sweepMove{0%,58%{transform:translateX(-160%) skewX(-14deg);opacity:0}
                        68%{opacity:1}88%,100%{transform:translateX(520%) skewX(-14deg);opacity:0}}
-
   .namePlate{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);z-index:3;
     text-align:center;pointer-events:none;width:100%}
   .namePlate .mash{font-size:clamp(24px,7vw,38px);font-weight:800;letter-spacing:.42em;text-indent:.42em;
     color:#fff;text-shadow:0 2px 18px rgba(11,111,214,.95),0 1px 3px rgba(0,0,0,.6)}
   .namePlate .sub{font-size:clamp(10px,2.8vw,13px);font-weight:700;letter-spacing:.34em;text-indent:.34em;
     color:#bfe3ff;text-shadow:0 1px 8px rgba(0,0,0,.7);margin-top:2px}
-
-  /* harkatein */
   .stage.bow .robotWrap{animation:bowMove 1.9s ease-in-out}
   @keyframes bowMove{0%,100%{transform:scale(1.02) translateY(0)}35%,65%{transform:scale(1.05) translateY(14px) rotate(.7deg)}}
   .stage.power .robotWrap{animation:powerMove 1.6s ease-in-out}
@@ -119,13 +112,13 @@
   .stage.turn .robotWrap{animation:turnMove 2.2s ease-in-out}
   @keyframes turnMove{0%,100%{transform:scale(1.03) translateX(0)}30%{transform:scale(1.05) translateX(-13px) rotate(-1.1deg)}
                       65%{transform:scale(1.05) translateX(13px) rotate(1.1deg)}}
-
   .particle{position:absolute;pointer-events:none;z-index:5;font-weight:800;line-height:1;
     text-shadow:0 2px 12px rgba(11,111,214,.8);transform:translate(-50%,-50%)}
   .burst{position:absolute;width:11px;height:11px;border-radius:50%;pointer-events:none;z-index:4}
-
-  /* bolne ki lehren */
-  .eq{display:none;gap:4px;align-items:flex-end;height:22px;z-index:2}
+  /* Bolne ki lehren stage ke andar — layout mein jagah nahi ghertein,
+     is liye bolna shuru/band hone par page uchalta nahi. */
+  .eq{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);z-index:4;
+    display:none;gap:4px;align-items:flex-end;height:22px;pointer-events:none}
   .eq.on{display:flex}
   .eq span{width:5px;border-radius:3px;background:linear-gradient(180deg,var(--blue),var(--green));
     animation:eqMove .7s ease-in-out infinite alternate}
@@ -133,50 +126,49 @@
   .eq span:nth-child(4){animation-delay:.36s}.eq span:nth-child(5){animation-delay:.48s}
   @keyframes eqMove{from{height:6px}to{height:22px}}
 
-  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative;z-index:6;max-width:600px}
-  .controls button{
-    appearance:none;border:1.5px solid var(--line);background:rgba(14,49,87,.9);color:var(--ink);
-    font:inherit;font-weight:700;font-size:16px;padding:10px 20px;border-radius:999px;cursor:pointer;
-    box-shadow:0 8px 20px rgba(0,0,0,.4);transition:transform .12s ease,background .15s ease;
-    display:inline-flex;align-items:center;gap:8px;
-  }
-  .controls button:hover{transform:translateY(-2px)}
-  .controls button:active{transform:scale(.96)}
-  .controls button .dot{width:10px;height:10px;border-radius:50%;flex:none}
-  .controls button[aria-pressed="false"]{opacity:.6}
+  button{min-height:2.75rem;font:inherit}
   #micBtn{
-    opacity:1;
-    background:linear-gradient(135deg,#0b6fd6,#1e9bff 55%,#16b364);border-color:rgba(255,255,255,.4);
-    padding:12px 30px 12px 22px;box-shadow:0 12px 30px rgba(11,111,214,.55);
-    gap:16px;text-align:left;justify-content:center;min-width:min(92vw,360px);
+    appearance:none;width:100%;border:1.5px solid rgba(255,255,255,.4);cursor:pointer;color:#fff;
+    background:linear-gradient(135deg,#0b6fd6,#1e9bff 55%,#16b364);
+    padding:12px 22px;border-radius:999px;box-shadow:0 12px 30px rgba(11,111,214,.55);
+    display:flex;align-items:center;justify-content:center;gap:16px;text-align:left;
   }
-  #micBtn .micIcon{font-size:46px;line-height:1;flex:none;
-    filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+  #micBtn .micIcon{font-size:42px;line-height:1;flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
   #micBtn .micText{display:flex;flex-direction:column;line-height:1.3}
   #micBtn .micMain{font-size:20px;font-weight:800}
   #micBtn .micSub{font-size:13.5px;font-weight:600;opacity:.94}
-  #micBtn.listening{background:linear-gradient(135deg,#c81e3a,#ff5b7f);animation:micPulse 1s ease-in-out infinite}
-  @keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  #micBtn.listening{background:linear-gradient(135deg,#c81e3a,#ff5b7f);animation:micPulse 1.2s ease-in-out infinite}
+  @keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+  #micBtn:active{transform:scale(.98)}
 
-  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;position:relative;z-index:6;max-width:600px}
-  .chips span{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;
-    padding:4px 12px;background:rgba(8,30,56,.55)}
-  .hint{margin:2px 0 0;color:var(--muted);font-size:14.5px;text-align:center;position:relative;z-index:6;max-width:52ch;line-height:1.55}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid button,.voiceRow button{
+    appearance:none;border:1.5px solid var(--line);background:rgba(14,49,87,.92);color:var(--ink);
+    font-weight:700;font-size:16px;padding:10px 14px;border-radius:999px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,.4);
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .grid button:active,.voiceRow button:active{transform:scale(.96)}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .voiceRow button{width:100%}
+  .voiceRow button[aria-pressed="false"]{opacity:.65}
 
-  /* likh kar baat */
-  .typeRow{display:flex;gap:8px;position:relative;z-index:6;width:min(94vw,540px)}
+  .typeRow{display:flex;gap:8px}
   .typeRow input{
-    flex:1;min-width:0;appearance:none;border:1.5px solid var(--line);background:rgba(8,30,56,.85);
+    flex:1;min-width:0;appearance:none;border:1.5px solid var(--line);background:rgba(8,30,56,.9);
     color:var(--ink);font:inherit;font-size:16px;padding:11px 16px;border-radius:999px;outline:none;
   }
   .typeRow input::placeholder{color:var(--muted)}
   .typeRow input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,182,255,.3)}
   .typeRow button{
-    appearance:none;border:1.5px solid rgba(255,255,255,.4);cursor:pointer;font:inherit;font-weight:700;
+    appearance:none;border:1.5px solid rgba(255,255,255,.4);cursor:pointer;font-weight:700;
     font-size:16px;padding:11px 22px;border-radius:999px;color:#fff;flex:none;
     background:linear-gradient(135deg,#0b6fd6,#16b364);box-shadow:0 8px 20px rgba(11,111,214,.45);
   }
-  .typeRow button:active{transform:scale(.96)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  .chips span{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;
+    padding:4px 12px;background:rgba(8,30,56,.6)}
+  .hint{margin:0;color:var(--muted);font-size:14px;text-align:center;line-height:1.55}
 
   @media (prefers-reduced-motion: reduce){
     .robotWrap,.eyeGlow,.coreGlow,.sweep,#micBtn.listening{animation:none!important}
@@ -186,8 +178,8 @@
 <body>
 <canvas id="waves" aria-hidden="true"></canvas>
 <main>
-  <div class="bubble" id="bubble" role="status">Assalam-o-Alaikum, Babar. Main aap ka MASH Robot hoon — hazir hoon.</div>
-  <p class="heard" id="heard"></p>
+  <div class="bubble" id="bubble" role="status"><span id="bubbleText">Assalam-o-Alaikum, Babar. Main aap ka MASH Robot hoon — hazir hoon.</span></div>
+  <p class="heard" id="heard"><span></span></p>
 
   <div class="stage" id="stage" role="img"
        aria-label="Pure white chrome steel robot, neeli chamakti aankhein, blue aur golden-green lines ke saath">
@@ -198,28 +190,28 @@
     <div class="eyeGlow r" aria-hidden="true"></div>
     <div class="coreGlow" aria-hidden="true"></div>
     <div class="sweep" aria-hidden="true"></div>
+    <div class="eq" id="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
     <div class="namePlate" aria-hidden="true">
       <div class="mash">MASH</div>
       <div class="sub">THINK &nbsp;|&nbsp; WORK &nbsp;|&nbsp; GROW</div>
     </div>
   </div>
 
-  <div class="eq" id="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  <button type="button" id="micBtn" aria-pressed="false">
+    <span class="micIcon" aria-hidden="true">🎤</span>
+    <span class="micText">
+      <span class="micMain" id="micMain">Aawaz Se Baat Karein</span>
+      <span class="micSub" id="micSub">Ek dafa dabayein — robot sunta rahe ga</span>
+    </span>
+  </button>
 
-  <div class="controls">
-    <button type="button" id="micBtn" aria-pressed="false">
-      <span class="micIcon" aria-hidden="true">🎤</span>
-      <span class="micText">
-        <span class="micMain" id="micMain">Aawaz Se Baat Karein</span>
-        <span class="micSub" id="micSub">Ek dafa dabayein — robot sunta rahe ga</span>
-      </span>
-    </button>
-  </div>
-  <div class="controls">
+  <div class="grid">
     <button type="button" data-act="salam"><span class="dot" style="background:#38b6ff"></span>Salam</button>
     <button type="button" data-act="power"><span class="dot" style="background:#e3ac1e"></span>Taqat Dikhao</button>
     <button type="button" data-act="mash"><span class="dot" style="background:#16b364"></span>MASH Ka Matlab</button>
     <button type="button" data-act="sur"><span class="dot" style="background:#1e9bff"></span>Sur Lagao</button>
+  </div>
+  <div class="voiceRow">
     <button type="button" id="voiceBtn" aria-pressed="true"><span class="dot" style="background:#0b6fd6"></span><span id="voiceLabel">Bol Kar Jawab: On</span></button>
   </div>
 
@@ -233,15 +225,16 @@
     <span>Boliye: “Assalam-o-Alaikum”</span><span>“Tum kaun ho?”</span><span>“Taqat dikhao”</span>
     <span>“MASH ka matlab?”</span><span>“Waqt kya hai?”</span><span>“Shukriya”</span><span>“Mic band karo”</span>
   </div>
-  <p class="hint" id="hint">🎤 Mic ek dafa dabayein — robot sunta rahe ga, bar bar dabana nahi pade ga. Jab aap bolein ge ya robot bole ga, screen par neeli lehren aayen gi.</p>
+  <p class="hint" id="hint">🎤 Mic ek dafa dabayein — robot sunta rahe ga. Ek baat boliye, rukiye, robot ek jawab de ga. Phir agli baat boliye.</p>
 </main>
 
 <script>
 (function(){
+  'use strict';
   var stage = document.getElementById('stage');
-  var wrap = document.getElementById('robotWrap');
-  var bubble = document.getElementById('bubble');
+  var bubbleText = document.getElementById('bubbleText');
   var heard = document.getElementById('heard');
+  var heardSpan = heard.querySelector('span');
   var eq = document.getElementById('eq');
   var micBtn = document.getElementById('micBtn');
   var micMain = document.getElementById('micMain');
@@ -250,66 +243,64 @@
   var voiceLabel = document.getElementById('voiceLabel');
   var hintEl = document.getElementById('hint');
   var defaultHint = hintEl.textContent;
-  var voiceOn = true, listening = false, actx = null;
-  /* mic ek dafa on — phir robot khud sunta rehta hai, bar bar
-     dabana nahi padta. Bolte waqt sunna rukta hai (apni aawaz na
-     sune), bolna khatam hote hi khud dobara sunna shuru. */
-  var micModeOn = false, robotSpeaking = false;
-  var currentRec = null, restartTimer = null, firstListen = true;
-  /* Zabaan ka fallback: ur-PK na chale to ur, phir en-PK (Roman
-     Urdu alfaaz wahan bhi pehchane jate hain). Pehle
-     'language-not-supported' par bhi wohi zabaan bar bar restart
-     hoti thi — mic on dikhta tha magar robot kabhi sunta nahi tha. */
-  var recLangs = ['ur-PK', 'ur', 'en-PK'], langIdx = 0, rapidEnds = 0;
-  var micStream = null, micSource = null, analyser = null;
-  var speakTimer = null, speakToken = 0, netErrCount = 0;
-  /* Tunn-tunn aur "apni marzi ka jawab" ki asal wajahen:
-     (1) Android Chrome har naye sunne wale session par beep bajata
-         hai — pehle har jumle/khamoshi par session band ho kar
-         90-120ms mein dobara shuru hota tha, is liye musalsal
-         tunn tunn. Ab ek lamba session (continuous) chalta hai,
-         jawab ke gird session band nahi hota, aur dobara shuru
-         hone mein bhi waqfa rakha hai.
-     (2) Robot bolte waqt session abort hota tha aur bolna khatam
-         hote hi 90ms mein mic khul jata tha — robot apni hi aawaz
-         sun kar khud ko jawab de deta tha. Ab bolne ke dauran aur
-         us ke baad kuch der tak suni hui baat nazar-andaz hoti hai,
-         aur robot ke apne jumle se milti baat bhi pehchan kar
-         chhor di jati hai.
-     (3) Shor ke chhote tukde bhi jawab pa lete thay. Ab sirf saaf
-         command ya lambi saaf baat par jawab milta hai. */
-  var guardUntil = 0, lastSpoken = '', lastSpokenAt = 0;
-  var lastRepliedText = '', lastRepliedAt = 0;
-  function normWords(s){
-    return (s || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ')
-      .split(/\s+/).filter(function(w){ return w.length > 2; });
-  }
-  function isEcho(txt){
-    if (!lastSpoken || Date.now() - lastSpokenAt > 9000) return false;
-    var words = normWords(txt);
-    if (!words.length) return false;
-    var spoken = ' ' + normWords(lastSpoken).join(' ') + ' ';
-    var hit = 0;
-    words.forEach(function(w){ if (spoken.indexOf(' ' + w + ' ') > -1) hit++; });
-    return hit / words.length >= 0.65;
-  }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- bol kar jawab: asal Urdu aawaz ----------
-     Sirf ur-PK, sirf Urdu voice (agar phone mein ho). Doosri koi
-     voice nahi lagani — Urdu alfaaz Hindi/English voice mein chup
-     ya bigad jate hain. Ek hi jumla, button dabte hi foran bolna. */
+  /* ============================================================
+     POST-MORTEM — purani kharabiyon ki asal wajahen aur un ka hal
+     ------------------------------------------------------------
+     1) "Do ka jawab ek sath" (Salam + Taqat):
+        Purana code interim (adhoori) baat par bhi jawab de deta
+        tha, phir wahi baat final ho kar dobara aati thi aur doosra
+        jawab chal padta tha. Aur ek hi jumle mein do hukum hon to
+        pehla hukum chalta tha, baqi baad mein goonj ban kar.
+        HAL: TURN LOCK — ek baat ka ek hi jawab. Jawab shuru hote
+        hi tala lag jata hai; bolne ke dauran aur us ke baad 1.2
+        second tak jo kuch suna jaye woh phenk diya jata hai (robot
+        ki apni goonj bhi). Ek jumle mein do hukum hon to SIRF
+        AAKHRI hukum ka jawab milta hai — ek jawab, bas.
+     2) "Delay, do bar poochne par jawab":
+        Aawaz na chale to purana code 15 second tak "bol raha
+        hoon" samajh kar mic ki har baat nazar-andaz karta tha.
+        HAL: aawaz shuru hi na ho to 1.2 second mein tala khul
+        jata hai; aawaz rukte hi foran pehchan kar tala khulta hai.
+     3) "self selfff / sur ko sar / lafzon mein phansna":
+        Urdu aawaz ko English lafz Urdu haroof mein diye ja rahe
+        thay (بی یور سیلف) aur pitch bohat neeche (0.65) thi —
+        lafz khinch kar phans jate thay. "سر" ka matlab sar hai,
+        sur ke liye zer chahiye: سُر.
+        HAL: bolne wale jumle chhote, khalis Urdu, aeraab ke saath
+        (سُر، سُنیے) — English lafz sirf screen par, aawaz mein
+        nahi. Pitch 0.85, rate 0.95 — saaf aur pur-waqar.
+     4) "Writing takrati hai, sab ult-pult" (Muse viewer):
+        Neeli lehren sab ke upar thi, jawab wala dabba sticky tha
+        aur bolne ki lehren layout ko uchalti thi.
+        HAL: lehren sab ke peeche, dabba apni jagah, har hisse ki
+        jagah pehle se mukhtas — kuch nahi hilta, kuch nahi takrata.
+     5) "Muse par silent":
+        Muse ke andar wale viewer mein aawaz aur mic band hain —
+        ye page ke ikhtiyar mein nahi. Wahan jawab saaf likha aata
+        hai aur button/likhna kaam karta hai; bolna-sunna Chrome
+        wale link par hai. Page ye baat saaf likh kar batata hai,
+        khamoshi mein latka nahi rehta.
+     ============================================================ */
+
+  var voiceOn = true;
+  var micModeOn = false, robotSpeaking = false, turnLock = false;
+  var currentRec = null, restartTimer = null, unlockTimer = null;
+  var firstListen = true, actx = null;
+  var recLangs = ['ur-PK', 'ur', 'en-PK'], langIdx = 0, rapidEnds = 0;
+  var speakTimer = null, speakToken = 0, netErrCount = 0;
+  var lastRepliedText = '', lastRepliedAt = 0;
+
+  /* ---------- aawaz (TTS) ---------- */
   var ttsSupported = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
-  var urduVoice = null, noTtsNoteShown = false;
-  /* Kuch viewer (Muse app ke andar wala) aawaz dete hi nahi —
-     wahan khamoshi rehti hai. Pehchan kar saaf bata do, aur
-     jawab likha + neeli lehron ke saath phir bhi aaye. */
-  var silentViewer = false, voiceCheckReady = false;
+  var urduVoice = null, voicesLoaded = false, silentViewer = false;
 
   function pickUrduVoice(){
     if (!ttsSupported) return;
     try {
       var voices = window.speechSynthesis.getVoices() || [];
+      if (voices.length) voicesLoaded = true;
       urduVoice = null;
       for (var i = 0; i < voices.length; i++){
         if (/^ur/i.test(voices[i].lang)){ urduVoice = voices[i]; break; }
@@ -317,15 +308,14 @@
     } catch(e){ urduVoice = null; }
   }
   function refreshVoiceNote(){
-    if (!ttsSupported) return;
-    var voices = [];
-    try { voices = window.speechSynthesis.getVoices() || []; } catch(e){}
-    if (voices.length === 0){
-      if (!voiceCheckReady) return; /* Chrome mein voices der se aati hain */
+    pickUrduVoice();
+    if (!voicesLoaded){
+      /* Chrome mein voices der se aati hain; 1.8s baad bhi na aayen
+         to ye woh viewer hai jahan aawaz band hai. */
       silentViewer = true;
       voiceLabel.textContent = 'Bol Kar Jawab: Is Viewer Mein Band';
       voiceBtn.setAttribute('aria-pressed', 'false');
-      hintEl.textContent = 'Is viewer mein robot ki aawaz band hai — Chrome mein kholein to robot bolay ga. Yahan jawab likha aaye ga aur neeli lehren nazar aayen gi.';
+      hintEl.textContent = 'Is viewer mein robot ki aawaz aur mic band hain — jawab yahan likha aaye ga, button aur likhna kaam karein ge. Bolna-sunna Chrome mein kholne par hoga.';
     } else if (silentViewer){
       silentViewer = false;
       voiceLabel.textContent = voiceOn ? 'Bol Kar Jawab: On' : 'Bol Kar Jawab: Off';
@@ -335,10 +325,13 @@
   }
   if (ttsSupported){
     pickUrduVoice();
-    try {
-      window.speechSynthesis.onvoiceschanged = function(){ pickUrduVoice(); refreshVoiceNote(); };
-    } catch(e){}
-    setTimeout(function(){ voiceCheckReady = true; pickUrduVoice(); refreshVoiceNote(); }, 1800);
+    try { window.speechSynthesis.onvoiceschanged = refreshVoiceNote; } catch(e){}
+    setTimeout(refreshVoiceNote, 1800);
+  } else {
+    silentViewer = true;
+    voiceLabel.textContent = 'Bol Kar Jawab: Is Viewer Mein Band';
+    voiceBtn.setAttribute('aria-pressed', 'false');
+    hintEl.textContent = 'Is viewer mein robot ki aawaz aur mic band hain — jawab yahan likha aaye ga, button aur likhna kaam karein ge. Bolna-sunna Chrome mein kholne par hoga.';
   }
 
   function speechUi(on){
@@ -346,100 +339,102 @@
     stage.classList.toggle('speaking', on);
     eq.classList.toggle('on', on);
   }
+  /* Jawab khatam: goonj ke liye 1.2s aur tala, phir sunna khula. */
   function endSpeaking(token){
     if (token !== speakToken) return;
     clearTimeout(speakTimer); speakTimer = null;
     speechUi(false);
-    /* Bolna khatam hone ke baad bhi thodi der mic ki baat nazar-andaz
-       karo — speaker ki goonj robot apni aawaz samajh kar khud ko
-       jawab na de de. Phir khud dobara sunna shuru. */
-    guardUntil = Date.now() + 900;
-    lastSpokenAt = Date.now();
-    resumeListeningIfNeeded(700);
+    clearTimeout(unlockTimer);
+    unlockTimer = setTimeout(function(){
+      turnLock = false;
+      resumeListeningIfNeeded(300);
+    }, 1200);
   }
   function stopSpeech(){
     speakToken++;
     clearTimeout(speakTimer); speakTimer = null;
+    clearTimeout(unlockTimer);
     speechUi(false);
+    turnLock = false;
     if (ttsSupported){ try { window.speechSynthesis.cancel(); } catch(e){} }
   }
 
   function speak(showText, urduText){
-    if (!voiceOn){ resumeListeningIfNeeded(400); return; }
-    /* Sunne wala session band MAT karo — band/shuru par Android
-       beep (tunn) bajata hai. Session chalta rahe; bolne ke dauran
-       suni hui baat robotSpeaking + guard se nazar-andaz hogi. */
+    turnLock = true; /* ek baat, ek jawab — tala yahin lagta hai */
+    clearTimeout(unlockTimer);
+    if (!voiceOn || silentViewer || !ttsSupported){
+      /* Aawaz band hai to jawab sirf likha aaya hai — tala jaldi
+         kholo, mic ko latka kar mat rakho. */
+      speechUi(true);
+      var t0 = ++speakToken;
+      clearTimeout(speakTimer);
+      speakTimer = setTimeout(function(){ endSpeaking(t0); }, 900);
+      return;
+    }
     var token = ++speakToken;
-    speechUi(true); /* neeli lehren foran — aawaz ho ya khamoshi */
-    var text = urduText || showText;
-    lastSpoken = showText + ' ' + text;
-    lastSpokenAt = Date.now();
-    /* Fallback timer: aawaz se pehle khatam ho jaye to mic robot ki
-       apni aawaz sun leta tha (apni marzi ka jawab). Is liye andaza
-       generous rakho; asal khatam onend/poll se pehchana jata hai. */
-    var estMs = Math.min(15000, Math.max(2200, text.length * 100 + 1400));
+    speechUi(true);
+    pickUrduVoice();
+    /* Urdu aawaz ho to Urdu jumla; na ho to Roman jumla aam aawaz
+       mein — khamoshi se behtar hai ke robot kuch bole. */
+    var useUrdu = !!urduVoice && !!urduText;
+    var text = useUrdu ? urduText : showText;
+    var estMs = Math.min(9000, Math.max(1800, text.length * 85 + 900));
     clearTimeout(speakTimer);
     speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
-    if (!ttsSupported){
-      if (!noTtsNoteShown){
-        noTtsNoteShown = true;
-        heard.textContent = 'Babar, yahan jawab likha aa raha hai — button sab kaam kar rahe hain.';
-      }
-      return; /* lehren timer par khud band ho jayen gi */
-    }
     try {
-      pickUrduVoice();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'ur-PK';
-      if (urduVoice) u.voice = urduVoice;
-      u.pitch = 0.65; u.rate = 0.92; u.volume = 1;
-      var started = false;
-      u.onstart = function(){
-        if (token !== speakToken) return;
-        started = true;
-        speechUi(true);
-        clearTimeout(speakTimer);
-        speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
-        /* onend na aaye to bhi: aawaz rukte hi pehchan lo aur
-           foran dobara sunna shuru karo, timer ka intezaar nahi. */
-        var pollStart = Date.now();
-        var poll = setInterval(function(){
-          if (token !== speakToken || !robotSpeaking){ clearInterval(poll); return; }
-          if (started && Date.now() - pollStart > 1300 &&
-              !window.speechSynthesis.speaking && !window.speechSynthesis.pending){
-            clearInterval(poll);
-            endSpeaking(token);
-          }
-        }, 280);
-      };
+      u.lang = useUrdu ? 'ur-PK' : 'en-IN';
+      if (useUrdu) u.voice = urduVoice;
+      u.pitch = 0.85; u.rate = 0.95; u.volume = 1;
+      var started = false, startAt = Date.now();
+      u.onstart = function(){ if (token === speakToken) started = true; };
       u.onend = function(){ endSpeaking(token); };
       u.onerror = function(){ endSpeaking(token); };
       window.__mashUtterance = u;
-      try { window.speechSynthesis.resume(); } catch(e){}
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending){
-        window.speechSynthesis.cancel();
+      /* Pehli aawaz abhi chal rahi ho to use saaf band kar ke thoda
+         ruk kar nayi chalao — warna do aawazein takra kar lafz
+         phansa deti hain ("selfff" wali kharabi). */
+      var busy = false;
+      try { busy = window.speechSynthesis.speaking || window.speechSynthesis.pending; } catch(e){}
+      if (busy){
+        try { window.speechSynthesis.cancel(); } catch(e){}
         setTimeout(function(){
           if (token !== speakToken) return;
+          startAt = Date.now();
           try { window.speechSynthesis.speak(u); } catch(e){ endSpeaking(token); }
-        }, 60);
+        }, 180);
       } else {
+        try { window.speechSynthesis.resume(); } catch(e){}
         window.speechSynthesis.speak(u);
       }
+      /* Nigraani: aawaz shuru hi na ho (silent fail) to 1.2s mein
+         tala khol do; aawaz ruk jaye aur onend na aaye to bhi. */
+      var poll = setInterval(function(){
+        if (token !== speakToken || !robotSpeaking){ clearInterval(poll); return; }
+        var speakingNow = false;
+        try { speakingNow = window.speechSynthesis.speaking || window.speechSynthesis.pending; } catch(e){}
+        if (!started && !speakingNow && Date.now() - startAt > 1200){
+          clearInterval(poll); endSpeaking(token);
+        } else if (started && !speakingNow && Date.now() - startAt > 900){
+          clearInterval(poll); endSpeaking(token);
+        }
+      }, 250);
     } catch(e){ endSpeaking(token); }
   }
 
-  if (!ttsSupported){
-    silentViewer = true;
-    voiceLabel.textContent = 'Bol Kar Jawab: Is Viewer Mein Band';
-    voiceBtn.setAttribute('aria-pressed', 'false');
-    hintEl.textContent = 'Is viewer mein robot ki aawaz band hai — Chrome mein kholein to robot bolay ga. Yahan jawab likha aaye ga aur neeli lehren nazar aayen gi.';
-  }
-
-  /* ---------- screen par likh kar + bol kar ---------- */
   function say(showText, urduText){
-    bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
-    bubble.textContent = showText;
+    bubbleText.textContent = showText;
     speak(showText, urduText);
+  }
+  function setHeard(htmlText, boldText){
+    heardSpan.textContent = '';
+    if (!htmlText) return;
+    heardSpan.appendChild(document.createTextNode(htmlText));
+    if (boldText){
+      var b = document.createElement('b');
+      b.textContent = boldText;
+      heardSpan.appendChild(b);
+    }
   }
 
   /* ---------- halki si synth dhun ---------- */
@@ -518,14 +513,10 @@
     setTimeout(function(){ stage.classList.remove(cls); }, ms);
   }
 
-  /* ---------- neeli lehren: aap bolein ya robot, screen par lehren ----------
-     Sunte waqt lehren aap ki aawaz ki taqat se uthti hain (mic ka
-     asal level); robot ke bolne par lehren us ke jumle ke saath
-     nachti hain. Khamoshi mein lehren ghayab. */
+  /* ---------- neeli lehren (pas-e-manzar mein) ---------- */
   var waveCanvas = document.getElementById('waves');
   var wctx = waveCanvas.getContext('2d');
   var waveAmp = 0, wavePhase = 0, waveLastT = 0;
-  var levelData = null;
   function resizeWaves(){
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     waveCanvas.width = Math.round(window.innerWidth * dpr);
@@ -534,38 +525,22 @@
   }
   window.addEventListener('resize', resizeWaves);
   resizeWaves();
-  function micLevel(){
-    if (!analyser) return -1;
-    if (!levelData || levelData.length !== analyser.fftSize)
-      levelData = new Uint8Array(analyser.fftSize);
-    analyser.getByteTimeDomainData(levelData);
-    var sum = 0;
-    for (var i = 0; i < levelData.length; i++){
-      var v = (levelData[i] - 128) / 128;
-      sum += v * v;
-    }
-    return Math.sqrt(sum / levelData.length); /* 0 = khamoshi */
-  }
   var waveLayers = [
-    { base:.60, mul:.55, len:1.0, speed:1.0, color:'56,182,255',  alpha:.16 },
-    { base:.71, mul:.80, len:1.35, speed:1.35, color:'30,155,255', alpha:.22 },
-    { base:.82, mul:1.0, len:.8,  speed:.8,  color:'11,111,214', alpha:.30 },
-    { base:.92, mul:.7,  len:1.7, speed:1.7, color:'56,182,255', alpha:.38 }
+    { base:.62, mul:.55, len:1.0, speed:1.0, color:'56,182,255',  alpha:.14 },
+    { base:.74, mul:.80, len:1.35, speed:1.35, color:'30,155,255', alpha:.20 },
+    { base:.85, mul:1.0, len:.8,  speed:.8,  color:'11,111,214', alpha:.27 },
+    { base:.94, mul:.7,  len:1.7, speed:1.7, color:'56,182,255', alpha:.34 }
   ];
   function waveLoop(ts){
     requestAnimationFrame(waveLoop);
-    /* ~30fps kaafi hai — poori screen ki drawing har frame par
-       phone ko slow karke sunne-bolne mein delay laati thi. */
-    if (ts - waveLastT < 32) return;
+    if (ts - waveLastT < 32) return; /* ~30fps — phone slow na ho */
     var dt = Math.min(80, ts - (waveLastT || ts));
     waveLastT = ts;
     var target = 0;
     if (robotSpeaking){
       target = .55 + .38 * Math.abs(Math.sin(ts * .0058) + .55 * Math.sin(ts * .0163)) / 1.55;
     } else if (micModeOn){
-      var lvl = micLevel();
-      target = lvl >= 0 ? Math.min(1, .16 + lvl * 2.6)
-                        : .34 + .13 * Math.sin(ts * .004);
+      target = .34 + .13 * Math.sin(ts * .004);
     }
     waveAmp += (target - waveAmp) * .17;
     var w = window.innerWidth, hgt = window.innerHeight;
@@ -574,7 +549,7 @@
     wavePhase += dt * (.0016 + waveAmp * .0024) * (reduced ? .3 : 1);
     var fade = Math.min(1, waveAmp * 1.7);
     var glow = wctx.createRadialGradient(w/2, hgt*.38, 10, w/2, hgt*.38, Math.max(w, hgt)*.55);
-    glow.addColorStop(0, 'rgba(56,182,255,' + (.20 * fade).toFixed(3) + ')');
+    glow.addColorStop(0, 'rgba(56,182,255,' + (.18 * fade).toFixed(3) + ')');
     glow.addColorStop(1, 'rgba(56,182,255,0)');
     wctx.fillStyle = glow;
     wctx.fillRect(0, 0, w, hgt);
@@ -592,61 +567,52 @@
       wctx.closePath();
       wctx.fillStyle = 'rgba(' + L.color + ',' + (L.alpha * fade).toFixed(3) + ')';
       wctx.fill();
-      if (li === waveLayers.length - 1){
-        wctx.beginPath();
-        for (var x2 = 0; x2 <= w; x2 += 11){
-          var y2 = L.base * hgt
-            + Math.sin(x2 * .0085 * L.len + wavePhase * L.speed) * waveAmp * 52 * L.mul
-            + Math.sin(x2 * .021 * L.len - wavePhase * 1.6 * L.speed) * waveAmp * 17 * L.mul;
-          if (x2 === 0) wctx.moveTo(x2, y2); else wctx.lineTo(x2, y2);
-        }
-        wctx.strokeStyle = 'rgba(160,225,255,' + (.8 * fade).toFixed(3) + ')';
-        wctx.lineWidth = 2.5;
-        wctx.stroke();
-      }
     }
   }
   requestAnimationFrame(waveLoop);
 
-  /* ---------- jawab ---------- */
+  /* ---------- jawab ----------
+     Bolne wale jumle: chhote, khalis Urdu, aeraab ke saath.
+     سُر (sur) — سر (sar) nahi. English lafz aawaz mein nahi,
+     sirf screen par — warna Urdu aawaz un mein phans jati hai. */
   function timeText(){
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     var mm = (m < 10 ? '0' : '') + m;
     var part = h < 5 ? 'raat' : h < 12 ? 'subah' : h < 17 ? 'dopahar' : h < 21 ? 'shaam' : 'raat';
     return { show:'Babar, is waqt ' + part + ' ke ' + h12 + ':' + mm + ' baje hain.',
-             urdu:'بابر، اس وقت ' + h12 + ' بج کر ' + m + ' منٹ ہوئے ہیں۔' };
+             urdu:'بابر، اِس وقت ' + h12 + ' بج کر ' + m + ' منٹ ہوئے ہیں۔' };
   }
   var actions = {
     salam: function(){
       say('Wa-alaikum assalam, Babar. Main hazir hoon — hukum karein.',
-          'وعلیکم السلام بابر۔ میں حاضر ہوں، حکم کریں۔');
+          'وعلیکم السلام بابر۔ میں حاضر ہوں، حُکم کریں۔');
       stageAct('bow', 1950);
     },
     power: function(){
-      say('Ye meri taqat hai, Babar — MASH ki taqat. Think, Work, Grow!',
-          'یہ میری طاقت ہے بابر، ماش کی طاقت۔ تھنک، ورک، گرو!');
+      say('Ye meri taqat hai, Babar — MASH ki taqat!',
+          'یہ میری طاقت ہے بابر۔ ماش کی طاقت!');
       stageAct('power', 1650); burst(); particles('spark', 9); ensureAudio(); powerSound();
     },
     mash: function(){
       say('MASH ka matlab hai: Mushtaque Ahmed Shaikh. Think, Work, Grow — Be Yourself!',
-          'ماش کا مطلب ہے مشتاق احمد شیخ۔ تھنک، ورک، گرو، بی یور سیلف!');
+          'ماش کا مطلب ہے، مشتاق احمد شیخ۔ سوچو، محنت کرو، آگے بڑھو، اور خود بنو۔');
       stageAct('turn', 2250); particles('spark', 7);
     },
     sur: function(){
       say('Suniye Babar, MASH Productions ka sur.',
-          'سنیے بابر، ماش پروڈکشنز کا سر۔');
+          'سُنیے بابر، ماش پروڈکشنز کا سُر۔');
       stageAct('turn', 2250); particles('note', 10); ensureAudio(); tune();
     },
     kaun: function(){
       say('Main MASH Robot hoon — Babar ka robot, MASH Productions ka sipahi.',
-          'میں ماش روبوٹ ہوں، بابر کا روبوٹ، ماش پروڈکشنز کا سپاہی۔');
+          'میں ماش روبوٹ ہوں۔ بابر کا روبوٹ، ماش پروڈکشنز کا سپاہی۔');
       stageAct('bow', 1950);
     },
     waqt: function(){ var t = timeText(); say(t.show, t.urdu); stageAct('turn', 1600); },
     shukriya: function(){
       say('Ye mera farz hai, Babar. Aap ka hukm, meri jaan.',
-          'یہ میرا فرض ہے بابر۔ آپ کا حکم، میری جان۔');
+          'یہ میرا فرض ہے بابر۔ آپ کا حُکم، میری جان۔');
       stageAct('bow', 1950); particles('spark', 6);
     },
     khudahafiz: function(){
@@ -656,96 +622,76 @@
     },
     micOff: function(){
       if (micModeOn) turnMicOff(true);
-      else say('Mic pehle hi band hai, Babar. 🎤 ek dafa dabayein to main sunna shuru kar dun ga.',
-               'مائیک پہلے ہی بند ہے بابر۔ ایک دفعہ دبائیں تو میں سننا شروع کر دوں گا۔');
+      else say('Mic pehle hi band hai, Babar. Ek dafa dabayein to main sunna shuru kar dun ga.',
+               'مائیک پہلے ہی بند ہے بابر۔ ایک دفعہ دبائیں تو میں سُننا شروع کر دوں گا۔');
     }
   };
-  document.querySelectorAll('.controls button[data-act]').forEach(function(btn){
+  document.querySelectorAll('.grid button[data-act]').forEach(function(btn){
     btn.addEventListener('click', function(){
-      ensureAudio(); heard.textContent = '';
+      ensureAudio(); setHeard('');
       actions[btn.getAttribute('data-act')]();
     });
   });
   voiceBtn.addEventListener('click', function(){
     ensureAudio();
     if (!ttsSupported || silentViewer){
-      say('Babar, is viewer mein meri aawaz band hai — Chrome mein kholein to main bolun ga. Yahan jawab likha aaye ga aur neeli lehren nazar aayen gi.',
-          'بابر، اس ویور میں میری آواز بند ہے، کروم میں کھولیں تو میں بولوں گا۔ یہاں جواب لکھا آئے گا اور نیلی لہریں نظر آئیں گی۔');
+      say('Babar, is viewer mein meri aawaz band hai — Chrome mein kholein to main bolun ga. Yahan jawab likha aaye ga.',
+          'بابر، اِس ویور میں میری آواز بند ہے۔ کروم میں کھولیں تو میں بولوں گا۔');
       return;
     }
     voiceOn = !voiceOn;
     voiceBtn.setAttribute('aria-pressed', String(voiceOn));
     voiceLabel.textContent = voiceOn ? 'Bol Kar Jawab: On' : 'Bol Kar Jawab: Off';
-    if (!voiceOn){ stopSpeech(); resumeListeningIfNeeded(); }
-    if (voiceOn) say('Bol kar jawab on hai, Babar. Main bol raha hoon.', 'بول کر جواب آن ہے بابر۔ میں بول رہا ہوں۔');
+    if (!voiceOn) stopSpeech();
+    if (voiceOn) say('Bol kar jawab on hai, Babar.', 'بول کر جواب آن ہے بابر۔');
   });
 
-  /* ---------- aawaz sunna: ek dafa on, phir musalsal ---------- */
+  /* ---------- baat samajhna ----------
+     Ek jumle mein kai hukum hon ("Salam... taqat batao") to SIRF
+     AAKHRI hukum ka jawab — do jawab ek sath kabhi nahi. */
+  var INTENTS = [
+    { act:'micOff',    keys:['mic band','band karo','بند کرو','ruk jao','stop'] },
+    { act:'salam',     keys:['salam','salaam','assalam','assalamualaikum','سلام','السلام'] },
+    { act:'power',     keys:['taqat','طاقت','power'] },
+    { act:'mash',      keys:['mash','ماش','matlab','مطلب'] },
+    { act:'sur',       keys:['sur','سُر','سر لگاؤ','gaana','gana','گانا','music','dhun','دھن'] },
+    { act:'kaun',      keys:['kaun','کون ہو','naam kya','نام کیا','who are you'] },
+    { act:'waqt',      keys:['waqt','وقت','time','baje','بجے'] },
+    { act:'shukriya',  keys:['shukriya','shukria','شکریہ','thanks','thank you'] },
+    { act:'khudahafiz',keys:['khuda hafiz','خدا حافظ','allah hafiz','اللہ حافظ','bye'] }
+  ];
   function understand(raw){
-    /* Roman alfaaz poore lafz ke tor par milao — pehle 'sur' jaisa
-       tukda kisi bhi lafz ke andar mil jata tha aur shor par bhi
-       robot apni marzi se chal padta tha. Urdu script ke liye bhi
-       bare aam tukde ('سر', 'زور') hata diye hain. */
     var t = ' ' + raw.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ') + ' ';
-    function has(){
-      for (var i = 0; i < arguments.length; i++){
-        var k = arguments[i];
-        if (/^[a-z ]+$/.test(k)){ if (t.indexOf(' ' + k + ' ') > -1) return true; }
-        else if (t.indexOf(k) > -1) return true;
+    var best = null, bestPos = -1;
+    for (var i = 0; i < INTENTS.length; i++){
+      var keys = INTENTS[i].keys;
+      for (var j = 0; j < keys.length; j++){
+        var k = keys[j], pos;
+        if (/^[a-z ]+$/.test(k)) pos = t.lastIndexOf(' ' + k + ' ');
+        else pos = t.lastIndexOf(k);
+        if (pos > bestPos){ bestPos = pos; best = INTENTS[i].act; }
       }
-      return false;
     }
-    if (has('mic band','band karo','بند کرو','ruk jao','stop')) return 'micOff';
-    if (has('salam','سلام','assalam','السلام')) return 'salam';
-    if (has('taqat','طاقت','power')) return 'power';
-    if (has('mash','ماش','matlab','مطلب','think','تھنک')) return 'mash';
-    if (has('sur lagao','سر لگاؤ','gaana','گانا','music','dhun','دھن','gana')) return 'sur';
-    if (has('kaun','کون ہو','naam kya','نام کیا','who are you','tum kaun')) return 'kaun';
-    if (has('waqt','وقت','time','baje','بجے','bajay')) return 'waqt';
-    if (has('shukriya','شکریہ','thanks','thank you')) return 'shukriya';
-    if (has('khuda hafiz','خدا حافظ','allah hafiz','اللہ حافظ','bye')) return 'khudahafiz';
-    return null;
+    return best;
   }
+
+  /* ---------- aawaz sunna: ek dafa on, phir musalsal ---------- */
   function setMicUi(on){
-    listening = on;
     micBtn.classList.toggle('listening', on);
     stage.classList.toggle('listening', on);
     micBtn.setAttribute('aria-pressed', String(on));
     micMain.textContent = on ? 'Sun Raha Hoon… Boliye' : 'Aawaz Se Baat Karein';
-    micSub.textContent = on ? 'Band karne ke liye dobara dabayein — ya boliye “mic band karo”'
+    micSub.textContent = on ? 'Ek baat boliye, rukiye — robot jawab de ga'
                             : 'Ek dafa dabayein — robot sunta rahe ga';
   }
   function micDenied(){
     micModeOn = false;
     setMicUi(false);
-    stopMicStream();
-    say('Babar, yahan mic band hai — koi setting nahi karni. Neeche wale khane ko chhooein — keyboard ke mic se bol dein ya likh dein, main bol kar jawab dun ga.',
-        'بابر، یہاں مائیک بند ہے، کوئی سیٹنگ نہیں کرنی۔ کی بورڈ کے مائیک سے بول دیں یا لکھ دیں، میں بول کر جواب دوں گا۔');
+    say('Babar, yahan mic band hai — koi setting nahi karni. Neeche likh dein, main jawab dun ga. Bolna-sunna Chrome mein kholne par hoga.',
+        'بابر، یہاں مائیک بند ہے۔ نیچے لکھ دیں، میں جواب دوں گا۔');
     var ti = document.getElementById('typeInput');
     if (ti) setTimeout(function(){ ti.focus(); }, 350);
   }
-
-  /* aap ki aawaz ka level — lehron ke liye (speaker tak nahi jata) */
-  function setupAnalyser(stream){
-    micStream = stream;
-    try {
-      ensureAudio();
-      if (!actx) return;
-      micSource = actx.createMediaStreamSource(stream);
-      analyser = actx.createAnalyser();
-      analyser.fftSize = 512;
-      micSource.connect(analyser);
-    } catch(e){ analyser = null; }
-  }
-  function stopMicStream(){
-    if (micSource){ try { micSource.disconnect(); } catch(e){} micSource = null; }
-    analyser = null;
-    if (micStream){
-      micStream.getTracks().forEach(function(tr){ tr.stop(); });
-      micStream = null;
-    }
-  }
-
   function pauseRecognition(){
     if (currentRec){
       var rec = currentRec;
@@ -756,39 +702,30 @@
     }
   }
   function resumeListeningIfNeeded(delay){
-    if (!micModeOn || robotSpeaking || currentRec) return;
+    if (!micModeOn || robotSpeaking || turnLock || currentRec) return;
     clearTimeout(restartTimer);
-    /* Har restart par Android beep bajata hai — foran restart hi
-       tunn-tunn thi. Kam az kam ~700ms ka waqfa hamesha rakho. */
+    /* Har restart par Android beep bajata hai — waqfa hamesha rakho. */
     restartTimer = setTimeout(function(){
-      if (micModeOn && !robotSpeaking && !currentRec) startListening();
-    }, Math.max(700, delay || 700));
+      if (micModeOn && !robotSpeaking && !turnLock && !currentRec) startListening();
+    }, Math.max(600, delay || 600));
   }
-
   function turnMicOn(){
     ensureAudio();
-    pickUrduVoice(); /* aawaz pehle se tayyar — jawab mein der na ho */
+    pickUrduVoice();
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR){ micDenied(); return; }
     stopSpeech();
     micModeOn = true;
     firstListen = true;
-    netErrCount = 0;
-    langIdx = 0; rapidEnds = 0;
+    netErrCount = 0; langIdx = 0; rapidEnds = 0;
     setMicUi(true);
-    /* Pehle ijazat maango — yehi qadam Allow wala box laata hai.
-       MAGAR stream khula MAT rakho: Android Chrome mein mic stream
-       (lehron ke liye) khula ho to SpeechRecognition ko aawaz milti
-       hi nahi — button "Sun Raha Hoon" dikhata rehta tha, bolne par
-       koi jawab nahi aata tha, sirf button dabane par jawab milta
-       tha. Yehi asal kharabi thi. Ijazat le kar stream foran band
-       karo, mic poori tarah sunne wale ko de do. Lehrain sunte
-       waqt bhi aayen gi (halki si), bolte waqt zor se. */
+    /* Ijazat le kar stream FORAN band karo — Android Chrome mein mic
+       stream khula ho to SpeechRecognition ko aawaz milti hi nahi. */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
       navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
         stream.getTracks().forEach(function(tr){ tr.stop(); });
         if (!micModeOn) return;
-        setTimeout(startListening, 300); /* mic chhootne ka waqt */
+        setTimeout(startListening, 300);
       }).catch(function(){ micDenied(); });
     } else {
       startListening();
@@ -798,15 +735,13 @@
     micModeOn = false;
     clearTimeout(restartTimer);
     pauseRecognition();
-    stopMicStream();
     setMicUi(false);
     if (announce){
-      say('Mic band kar diya, Babar. Jab chahein, 🎤 ek dafa daba dein — main phir sunta rahun ga.',
-          'مائیک بند کر دیا بابر۔ جب چاہیں، ایک دفعہ دبا دیں، میں پھر سنتا رہوں گا۔');
+      say('Mic band kar diya, Babar. Jab chahein, ek dafa daba dein — main phir sunta rahun ga.',
+          'مائیک بند کر دیا بابر۔ جب چاہیں، ایک دفعہ دبا دیں۔');
       stageAct('bow', 1950);
     }
   }
-
   micBtn.addEventListener('click', function(){
     ensureAudio();
     if (micModeOn) turnMicOff(true);
@@ -814,135 +749,133 @@
   });
 
   function startListening(){
-    if (!micModeOn || robotSpeaking || currentRec) return;
+    if (!micModeOn || robotSpeaking || turnLock || currentRec) return;
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR){ micDenied(); return; }
     var rec = new SR();
-    rec.lang = recLangs[langIdx]; rec.interimResults = true; rec.maxAlternatives = 1;
-    /* Ek lamba session: har jumle par session band/shuru hone se hi
-       Android ki tunn-tunn beep bajti thi. Continuous session mein
-       robot khamoshi aur jumlon ke darmiyan sunta rehta hai. */
-    rec.continuous = true;
+    rec.lang = recLangs[langIdx];
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.continuous = true; /* ek lamba session — beep (tunn-tunn) na baje */
     currentRec = rec;
-    var gotResult = false, sessionStart = Date.now(), lastFinalIdx = -1;
-    function replyNow(txt){
+    var gotResult = false, sessionStart = Date.now();
+    var consumedUpTo = -1; /* jis result ka jawab de diya, woh dobara nahi */
+
+    function replyNow(txt, resultIdx){
       var clean = txt.trim();
-      if (!clean || robotSpeaking || Date.now() < guardUntil) return;
-      if (isEcho(clean)) return; /* robot ki apni aawaz ki goonj */
+      if (!clean || turnLock || robotSpeaking) return;
+      if (typeof resultIdx === 'number'){
+        if (resultIdx <= consumedUpTo) return;
+        consumedUpTo = resultIdx;
+      }
       var key = clean.toLowerCase();
-      if (key === lastRepliedText && Date.now() - lastRepliedAt < 4000) return;
+      if (key === lastRepliedText && Date.now() - lastRepliedAt < 5000) return;
       var act = understand(clean);
       var words = clean.split(/\s+/).filter(Boolean);
-      /* Shor ke chhote tukdon par jawab nahi — sirf saaf command,
-         ya kam az kam teen lafzon ki saaf baat. Warna robot shor
-         sun kar apni marzi se bolta rehta tha. */
+      /* Shor ke chhote tukdon par jawab nahi. */
       if (!act && words.length < 3 && clean.length < 14) return;
       lastRepliedText = key; lastRepliedAt = Date.now();
-      heard.innerHTML = 'Aap ne kaha: <b></b>';
-      heard.querySelector('b').textContent = '“' + clean + '”';
-      /* Session band nahi karte (beep!); bolne ke dauran guard
-         suni hui baat ko nazar-andaz kar de ga. */
+      setHeard('Aap ne kaha: ', '“' + clean + '”');
       if (act) actions[act]();
-      else say('Samajh gaya, Babar. Aap ne kaha: “' + clean + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein. Main sunta rahun ga.',
-               'سمجھ گیا بابر۔ میں حاضر ہوں، سلام، طاقت یا ماش کا مطلب پوچھ کر دیکھیں۔ میں سنتا رہوں گا۔');
+      else say('Samajh gaya, Babar. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein.',
+               'سمجھ گیا بابر۔ میں حاضر ہوں۔');
     }
+
     rec.onstart = function(){
       if (rec !== currentRec) return;
       if (firstListen){
         firstListen = false;
-        bubble.textContent = 'Sun raha hoon, Babar… boliye. Main sunta rahun ga — bar bar dabana nahi pade ga.';
-        heard.textContent = '';
+        bubbleText.textContent = 'Sun raha hoon, Babar… ek baat boliye, rukiye, main jawab dun ga.';
+        setHeard('');
       }
     };
     rec.onspeechstart = function(){
-      if (rec !== currentRec || robotSpeaking) return;
+      if (rec !== currentRec || turnLock) return;
       rec._heardSound = true;
-      heard.textContent = '🎤 Aawaz aa rahi hai…';
+      setHeard('🎤 Aawaz aa rahi hai…');
     };
     rec.onsoundstart = function(){
       if (rec !== currentRec) return;
       rec._heardSound = true;
     };
-    /* Watchdog lamba rakha hai: atka session 20 second mein ek dafa
-       restart hoga — pehle 10 second par abort+restart bhi beep
-       ki ek wajah tha. */
     rec._watchdog = setTimeout(function(){
       rec._watchdog = null;
-      if (rec !== currentRec || gotResult || rec._heardSound || robotSpeaking) return;
+      if (rec !== currentRec || gotResult || rec._heardSound || robotSpeaking || turnLock) return;
       currentRec = null;
       try { rec.abort(); } catch(e){}
       resumeListeningIfNeeded(900);
-    }, 20000);
+    }, 25000);
+
     rec.onresult = function(e){
       if (rec !== currentRec) return;
       netErrCount = 0; rapidEnds = 0; gotResult = true;
       if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
-      /* Robot bol raha ho ya abhi bola ho to ye usi ki goonj hai —
-         nazar-andaz karo, jawab mat do. */
-      if (robotSpeaking || Date.now() < guardUntil) return;
-      var finalTxt = '', interimTxt = '';
+      /* Tala laga hai (robot bol raha hai ya goonj ka waqfa hai):
+         jo suna, woh phenk do aur use "jawab diya hua" nishan
+         laga do — warna wahi baat tala khulte hi doosra jawab
+         ban jati thi. Yehi "do ka jawab ek sath" ki jad thi. */
+      if (turnLock || robotSpeaking){
+        consumedUpTo = e.results.length - 1;
+        if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
+        return;
+      }
+      var finalTxt = '', finalIdx = -1, interimTxt = '', interimIdx = -1;
       for (var i = e.resultIndex; i < e.results.length; i++){
-        if (e.results[i].isFinal){
-          if (i > lastFinalIdx){ finalTxt += e.results[i][0].transcript; lastFinalIdx = i; }
-        } else {
-          interimTxt += e.results[i][0].transcript;
-        }
+        if (i <= consumedUpTo) continue;
+        if (e.results[i].isFinal){ finalTxt += e.results[i][0].transcript; finalIdx = i; }
+        else { interimTxt += e.results[i][0].transcript; interimIdx = i; }
       }
       if (finalTxt.trim()){
         if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
-        replyNow(finalTxt);
+        replyNow(finalTxt, finalIdx);
         return;
       }
       var txt = interimTxt.trim();
       if (!txt) return;
-      heard.innerHTML = 'Aap ne kaha: <b></b>';
-      heard.querySelector('b').textContent = '“' + txt + '”';
-      /* Final result Urdu mein der se aata hai, is liye saaf command
-         ruk jaye to jawab de do — magar pehle se zyada sabr ke saath
-         (650ms command / 1600ms aam baat) taake shor ke tukde aur
-         adhoore jumle jawab na pa lein. */
+      setHeard('Aap ne kaha: ', '“' + txt + '”');
+      /* Final Urdu mein der se aata hai; baat ruk jaye to jawab do —
+         magar usi result ko nishan laga do taake final aane par
+         doosra jawab na chale. */
       if (rec._stableTimer) clearTimeout(rec._stableTimer);
-      var waitMs = understand(txt) ? 650 : 1600;
-      var snapshot = txt;
+      var waitMs = understand(txt) ? 850 : 1600;
+      var snapshot = txt, snapIdx = interimIdx;
       rec._stableTimer = setTimeout(function(){
         rec._stableTimer = null;
-        if (rec === currentRec && micModeOn) replyNow(snapshot);
+        if (rec === currentRec && micModeOn) replyNow(snapshot, snapIdx);
       }, waitMs);
     };
+
     rec.onerror = function(e){
       if (rec !== currentRec) return;
       currentRec = null;
       if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
       if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
-      if (!micModeOn || robotSpeaking) return;
+      if (!micModeOn || robotSpeaking || turnLock) return;
       if (e.error === 'language-not-supported'){
         if (langIdx < recLangs.length - 1){
           langIdx++;
-          heard.textContent = '🎤 Sun raha hoon… boliye.';
+          setHeard('🎤 Sun raha hoon… boliye.');
           resumeListeningIfNeeded(900);
         } else {
           turnMicOff(false);
-          say('Babar, is phone par aawaz sunna kaam nahi kar raha. Neeche likh dein ya button dabayein — main bol kar jawab dun ga.',
-              'بابر، اس فون پر آواز سننا کام نہیں کر رہا۔ نیچے لکھ دیں یا بٹن دبائیں، میں بول کر جواب دوں گا۔');
+          say('Babar, is phone par aawaz sunna kaam nahi kar raha. Neeche likh dein ya button dabayein.',
+              'بابر، اِس فون پر آواز سُننا کام نہیں کر رہا۔ نیچے لکھ دیں۔');
         }
       } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
         micDenied();
       } else if (e.error === 'audio-capture'){
-        stopMicStream();
         resumeListeningIfNeeded(900);
       } else if (e.error === 'network'){
         netErrCount++;
         if (netErrCount > 6){
           turnMicOff(false);
-          say('Babar, internet ki wajah se aawaz ruk gayi hai. 🎤 dobara daba kar koshish karein, ya neeche likh dein.',
-              'بابر، انٹرنیٹ کی وجہ سے آواز رک گئی ہے۔ دوبارہ دبا کر کوشش کریں، یا نیچے لکھ دیں۔');
+          say('Babar, internet ki wajah se aawaz ruk gayi hai. Mic dobara daba kar koshish karein, ya neeche likh dein.',
+              'بابر، انٹرنیٹ کی وجہ سے آواز رُک گئی ہے۔ دوبارہ کوشش کریں۔');
         } else {
           resumeListeningIfNeeded(1800);
         }
       } else {
-        /* no-speech / aborted — waqfe ke saath dobara sunna shuru,
-           foran restart par beep bajti hai */
-        resumeListeningIfNeeded(900);
+        resumeListeningIfNeeded(1000); /* no-speech / aborted */
       }
     };
     rec.onend = function(){
@@ -950,46 +883,37 @@
       currentRec = null;
       if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
       if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
-      if (!micModeOn || robotSpeaking) return;
-      /* Session foran khatam ho aur kuch suna bhi na ho to ye kharab
-         session hai — waqfa barha kar dobara shuru karo, aur bar bar
-         aisa ho to agli zabaan azmao. Waqfa hi tunn-tunn rokta hai. */
+      if (!micModeOn || robotSpeaking || turnLock) return;
       if (!gotResult && Date.now() - sessionStart < 1200){
         rapidEnds++;
-        if (rapidEnds >= 4 && langIdx < recLangs.length - 1){
-          langIdx++; rapidEnds = 0;
-        }
-        resumeListeningIfNeeded(Math.min(5000, 900 * rapidEnds));
+        if (rapidEnds >= 4 && langIdx < recLangs.length - 1){ langIdx++; rapidEnds = 0; }
+        resumeListeningIfNeeded(Math.min(5000, 1000 * rapidEnds));
       } else {
         rapidEnds = 0;
         resumeListeningIfNeeded(800);
       }
     };
-    try{ rec.start(); }
+    try { rec.start(); }
     catch(err){
       if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
       if (currentRec === rec) currentRec = null;
       netErrCount++;
       if (netErrCount > 6){
         turnMicOff(false);
-        say('Babar, microphone shuru nahi ho saka. 🎤 dobara daba kar koshish karein.',
-            'بابر، مائیکروفون شروع نہیں ہو سکا۔ دوبارہ دبا کر کوشش کریں۔');
+        say('Babar, microphone shuru nahi ho saka. Dobara daba kar koshish karein.',
+            'بابر، مائیکروفون شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔');
       } else {
         resumeListeningIfNeeded(1200);
       }
     }
   }
 
-  /* page peeche chala jaye to sunna roko, wapas aaye to khud shuru */
   document.addEventListener('visibilitychange', function(){
-    if (document.hidden){
-      pauseRecognition();
-    } else {
-      resumeListeningIfNeeded(150);
-    }
+    if (document.hidden) pauseRecognition();
+    else resumeListeningIfNeeded(600);
   });
 
-  /* ---------- likh kar baat (mic ke baghair bhi) ---------- */
+  /* ---------- likh kar baat ---------- */
   var typeForm = document.getElementById('typeForm');
   var typeInput = document.getElementById('typeInput');
   typeForm.addEventListener('submit', function(e){
@@ -998,19 +922,18 @@
     var txt = typeInput.value.trim();
     if (!txt) return;
     typeInput.value = '';
-    heard.innerHTML = 'Aap ne likha: <b></b>';
-    heard.querySelector('b').textContent = '“' + txt + '”';
+    setHeard('Aap ne likha: ', '“' + txt + '”');
     var act = understand(txt);
     if (act) actions[act]();
-    else say('Samajh gaya, Babar. Aap ne likha: “' + txt + '”. Main hazir hoon — salam, taqat, MASH ka matlab, ya waqt poochh kar dekhein.',
-             'سمجھ گیا بابر۔ میں حاضر ہوں، سلام، طاقت، ماش کا مطلب یا وقت پوچھ کر دیکھیں۔');
+    else say('Samajh gaya, Babar. Main hazir hoon — salam, taqat, MASH ka matlab, ya waqt poochh kar dekhein.',
+             'سمجھ گیا بابر۔ میں حاضر ہوں۔');
   });
 
-  /* ---------- chhoona ---------- */
+  /* ---------- robot ko chhoona ---------- */
   var tapLines = [
-    {show:'Main hazir hoon, Babar. Hukum karein.', urdu:'میں حاضر ہوں بابر۔ حکم کریں۔'},
+    {show:'Main hazir hoon, Babar. Hukum karein.', urdu:'میں حاضر ہوں بابر۔ حُکم کریں۔'},
     {show:'MASH Productions ka sipahi, har waqt tayyar.', urdu:'ماش پروڈکشنز کا سپاہی، ہر وقت تیار۔'},
-    {show:'Think, Work, Grow — yehi hamara usool hai, Babar.', urdu:'تھنک، ورک، گرو۔ یہی ہمارا اصول ہے بابر۔'},
+    {show:'Think, Work, Grow — yehi hamara usool hai, Babar.', urdu:'سوچو، محنت کرو، آگے بڑھو۔ یہی ہمارا اصول ہے بابر۔'},
     {show:'Aaj ka scene kya hai, Director sahab? Main tayyar hoon.', urdu:'آج کا سین کیا ہے ڈائریکٹر صاحب؟ میں تیار ہوں۔'}
   ];
   var tapIdx = 0;
@@ -1022,16 +945,7 @@
     particles('spark', 5);
   });
 
-  /* ---------- ungli ke peechay halki harkat ---------- */
-  window.addEventListener('pointermove', function(e){
-    if (reduced || stage.classList.contains('bow') || stage.classList.contains('power')) return;
-    var r = stage.getBoundingClientRect();
-    var dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width/2)) / (r.width/2)));
-    var dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height/2)) / (r.height/2)));
-    wrap.style.translate = (dx * 7) + 'px ' + (dy * 5) + 'px';
-  }, { passive:true });
-
-  /* ---------- waqt ke hisaab se salaam (bina aawaz ke, pehle tap par aawaz) ---------- */
+  /* ---------- waqt ke hisaab se salaam (bina aawaz ke) ---------- */
   var h = new Date().getHours();
   var greet = h < 5  ? 'Itni raat gaye, Babar? Main pehra de raha hoon — aap be-fikar rahein.'
             : h < 12 ? 'Assalam-o-Alaikum, Babar. Subah bakhair — MASH Robot hazir hai.'
@@ -1039,9 +953,7 @@
             : h < 21 ? 'Assalam-o-Alaikum, Babar. Shaam bakhair — MASH Robot hazir hai.'
             :          'Assalam-o-Alaikum, Babar. Raat bakhair — MASH Robot hazir hai.';
   setTimeout(function(){
-    var keep = voiceOn; voiceOn = false;
-    say(greet);
-    voiceOn = keep;
+    bubbleText.textContent = greet;
     stageAct('bow', 1950);
   }, 500);
 })();
