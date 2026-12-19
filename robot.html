@@ -256,6 +256,11 @@
      sune), bolna khatam hote hi khud dobara sunna shuru. */
   var micModeOn = false, robotSpeaking = false;
   var currentRec = null, restartTimer = null, firstListen = true;
+  /* Zabaan ka fallback: ur-PK na chale to ur, phir en-PK (Roman
+     Urdu alfaaz wahan bhi pehchane jate hain). Pehle
+     'language-not-supported' par bhi wohi zabaan bar bar restart
+     hoti thi — mic on dikhta tha magar robot kabhi sunta nahi tha. */
+  var recLangs = ['ur-PK', 'ur', 'en-PK'], langIdx = 0, rapidEnds = 0;
   var micStream = null, micSource = null, analyser = null;
   var speakTimer = null, speakToken = 0, netErrCount = 0;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -696,6 +701,7 @@
       var rec = currentRec;
       currentRec = null;
       if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
+      if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
       try { rec.abort(); } catch(e){}
     }
   }
@@ -716,17 +722,21 @@
     micModeOn = true;
     firstListen = true;
     netErrCount = 0;
+    langIdx = 0; rapidEnds = 0;
     setMicUi(true);
     /* Pehle ijazat maango — yehi qadam Allow wala box laata hai.
-       Stream khula rakho taake lehren aap ki aawaz se uthen. */
+       MAGAR stream khula MAT rakho: Android Chrome mein mic stream
+       (lehron ke liye) khula ho to SpeechRecognition ko aawaz milti
+       hi nahi — button "Sun Raha Hoon" dikhata rehta tha, bolne par
+       koi jawab nahi aata tha, sirf button dabane par jawab milta
+       tha. Yehi asal kharabi thi. Ijazat le kar stream foran band
+       karo, mic poori tarah sunne wale ko de do. Lehrain sunte
+       waqt bhi aayen gi (halki si), bolte waqt zor se. */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
       navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
-        if (!micModeOn){
-          stream.getTracks().forEach(function(tr){ tr.stop(); });
-          return;
-        }
-        setupAnalyser(stream);
-        startListening();
+        stream.getTracks().forEach(function(tr){ tr.stop(); });
+        if (!micModeOn) return;
+        setTimeout(startListening, 300); /* mic chhootne ka waqt */
       }).catch(function(){ micDenied(); });
     } else {
       startListening();
@@ -756,14 +766,16 @@
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR){ micDenied(); return; }
     var rec = new SR();
-    rec.lang = 'ur-PK'; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.lang = recLangs[langIdx]; rec.interimResults = true; rec.maxAlternatives = 1;
     rec.continuous = false;
     currentRec = rec;
-    var replied = false;
+    var replied = false, gotResult = false, sessionStart = Date.now();
     function replyNow(txt){
       if (replied) return;
       replied = true;
       if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
+      if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
+      pauseRecognition(); /* sunna band, phir jawab — mic khali ho */
       var act = understand(txt);
       if (act) actions[act]();
       else say('Samajh gaya, Babar. Aap ne kaha: “' + txt.trim() + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein. Main sunta rahun ga.',
@@ -778,9 +790,31 @@
         heard.textContent = '';
       }
     };
+    /* Aawaz waqai aa rahi hai ya nahi — Babar ko screen par nazar
+       aaye, taake khamoshi ka matlab saaf ho. */
+    rec.onspeechstart = function(){
+      if (rec !== currentRec || replied) return;
+      rec._heardSound = true;
+      heard.textContent = '🎤 Aawaz aa rahi hai…';
+    };
+    rec.onsoundstart = function(){
+      if (rec !== currentRec || replied) return;
+      rec._heardSound = true;
+    };
+    /* Watchdog: session zinda dikhe magar 10 second tak na aawaz
+       aaye na result — ye atka hua session hai. Use khatam karke
+       khud dobara sunna shuru karo, Babar ko button na dabana pade. */
+    rec._watchdog = setTimeout(function(){
+      rec._watchdog = null;
+      if (rec !== currentRec || replied || gotResult || rec._heardSound) return;
+      currentRec = null;
+      try { rec.abort(); } catch(e){}
+      resumeListeningIfNeeded(250);
+    }, 10000);
     rec.onresult = function(e){
       if (rec !== currentRec || replied) return;
-      netErrCount = 0;
+      netErrCount = 0; rapidEnds = 0; gotResult = true;
+      if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
       var txt = '', isFinal = false;
       for (var i = e.resultIndex; i < e.results.length; i++){
         txt += e.results[i][0].transcript;
@@ -811,8 +845,21 @@
       if (rec !== currentRec) return;
       currentRec = null;
       if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
+      if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
       if (!micModeOn || robotSpeaking) return;
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      if (e.error === 'language-not-supported'){
+        /* Is zabaan mein sunna mumkin nahi — agli zabaan azmao,
+           wohi zabaan bar bar restart karke behra mat bano. */
+        if (langIdx < recLangs.length - 1){
+          langIdx++;
+          heard.textContent = '🎤 Sun raha hoon… boliye.';
+          resumeListeningIfNeeded(300);
+        } else {
+          turnMicOff(false);
+          say('Babar, is phone par aawaz sunna kaam nahi kar raha. Neeche likh dein ya button dabayein — main bol kar jawab dun ga.',
+              'بابر، اس فون پر آواز سننا کام نہیں کر رہا۔ نیچے لکھ دیں یا بٹن دبائیں، میں بول کر جواب دوں گا۔');
+        }
+      } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
         micDenied();
       } else if (e.error === 'audio-capture'){
         /* mic stream lehron ke liye khula tha aur sunne mein rukawat
@@ -838,10 +885,25 @@
       if (rec !== currentRec) return;
       currentRec = null;
       if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
-      resumeListeningIfNeeded(90);
+      if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
+      /* Session foran khatam ho jaye aur kuch suna bhi na ho to ye
+         kharab session hai — thoda ruk kar dobara shuru karo
+         (foran restart par Chrome sunna band kar deta hai), aur
+         bar bar aisa ho to agli zabaan azmao. */
+      if (!gotResult && Date.now() - sessionStart < 900){
+        rapidEnds++;
+        if (rapidEnds >= 5 && langIdx < recLangs.length - 1){
+          langIdx++; rapidEnds = 0;
+        }
+        resumeListeningIfNeeded(Math.min(2500, 350 * rapidEnds));
+      } else {
+        rapidEnds = 0;
+        resumeListeningIfNeeded(90);
+      }
     };
     try{ rec.start(); }
     catch(err){
+      if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
       if (currentRec === rec) currentRec = null;
       netErrCount++;
       if (netErrCount > 6){
