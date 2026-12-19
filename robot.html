@@ -54,8 +54,11 @@
   }
   .bubble.pop{animation:bubblePop .45s ease}
   @keyframes bubblePop{0%{transform:scale(.92)}55%{transform:scale(1.04)}100%{transform:scale(1)}}
-  .heard{margin:0;color:var(--muted);font-size:14.5px;text-align:center;z-index:2;min-height:1.4em;max-width:52ch}
+  .heard{margin:0;color:var(--muted);font-size:14.5px;text-align:center;position:relative;z-index:6;min-height:1.4em;max-width:52ch}
   .heard b{color:var(--blue)}
+
+  /* neeli lehren — jab Babar bolein ya robot bole, poori screen par */
+  #waves{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 
   /* ---- rubdaar stage: asal tasveer wala chrome robot ---- */
   .stage{
@@ -130,7 +133,7 @@
   .eq span:nth-child(4){animation-delay:.36s}.eq span:nth-child(5){animation-delay:.48s}
   @keyframes eqMove{from{height:6px}to{height:22px}}
 
-  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;z-index:2;max-width:600px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative;z-index:6;max-width:600px}
   .controls button{
     appearance:none;border:1.5px solid var(--line);background:rgba(14,49,87,.9);color:var(--ink);
     font:inherit;font-weight:700;font-size:16px;padding:10px 20px;border-radius:999px;cursor:pointer;
@@ -142,19 +145,26 @@
   .controls button .dot{width:10px;height:10px;border-radius:50%;flex:none}
   .controls button[aria-pressed="false"]{opacity:.6}
   #micBtn{
+    opacity:1;
     background:linear-gradient(135deg,#0b6fd6,#1e9bff 55%,#16b364);border-color:rgba(255,255,255,.4);
-    font-size:18px;padding:13px 28px;box-shadow:0 12px 30px rgba(11,111,214,.55);
+    padding:12px 30px 12px 22px;box-shadow:0 12px 30px rgba(11,111,214,.55);
+    gap:16px;text-align:left;justify-content:center;min-width:min(92vw,360px);
   }
+  #micBtn .micIcon{font-size:46px;line-height:1;flex:none;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+  #micBtn .micText{display:flex;flex-direction:column;line-height:1.3}
+  #micBtn .micMain{font-size:20px;font-weight:800}
+  #micBtn .micSub{font-size:13.5px;font-weight:600;opacity:.94}
   #micBtn.listening{background:linear-gradient(135deg,#c81e3a,#ff5b7f);animation:micPulse 1s ease-in-out infinite}
   @keyframes micPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
-  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;z-index:2;max-width:600px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;position:relative;z-index:6;max-width:600px}
   .chips span{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;
     padding:4px 12px;background:rgba(8,30,56,.55)}
-  .hint{margin:2px 0 0;color:var(--muted);font-size:14.5px;text-align:center;z-index:2;max-width:52ch;line-height:1.55}
+  .hint{margin:2px 0 0;color:var(--muted);font-size:14.5px;text-align:center;position:relative;z-index:6;max-width:52ch;line-height:1.55}
 
   /* likh kar baat */
-  .typeRow{display:flex;gap:8px;z-index:2;width:min(94vw,540px)}
+  .typeRow{display:flex;gap:8px;position:relative;z-index:6;width:min(94vw,540px)}
   .typeRow input{
     flex:1;min-width:0;appearance:none;border:1.5px solid var(--line);background:rgba(8,30,56,.85);
     color:var(--ink);font:inherit;font-size:16px;padding:11px 16px;border-radius:999px;outline:none;
@@ -174,6 +184,7 @@
 </style>
 </head>
 <body>
+<canvas id="waves" aria-hidden="true"></canvas>
 <main>
   <div class="bubble" id="bubble" role="status">Assalam-o-Alaikum, Babar. Main aap ka MASH Robot hoon — hazir hoon.</div>
   <p class="heard" id="heard"></p>
@@ -196,7 +207,13 @@
   <div class="eq" id="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
 
   <div class="controls">
-    <button type="button" id="micBtn">🎙&nbsp; Aawaz Se Baat Karein</button>
+    <button type="button" id="micBtn" aria-pressed="false">
+      <span class="micIcon" aria-hidden="true">🎤</span>
+      <span class="micText">
+        <span class="micMain" id="micMain">Aawaz Se Baat Karein</span>
+        <span class="micSub" id="micSub">Ek dafa dabayein — robot sunta rahe ga</span>
+      </span>
+    </button>
   </div>
   <div class="controls">
     <button type="button" data-act="salam"><span class="dot" style="background:#38b6ff"></span>Salam</button>
@@ -214,9 +231,9 @@
 
   <div class="chips" aria-label="Bol kar kehne wale jumle">
     <span>Boliye: “Assalam-o-Alaikum”</span><span>“Tum kaun ho?”</span><span>“Taqat dikhao”</span>
-    <span>“MASH ka matlab?”</span><span>“Waqt kya hai?”</span><span>“Shukriya”</span>
+    <span>“MASH ka matlab?”</span><span>“Waqt kya hai?”</span><span>“Shukriya”</span><span>“Mic band karo”</span>
   </div>
-  <p class="hint" id="hint">Button dabayein, robot ko chhooein, ya neeche likh kar bhejein — robot bol kar jawab de ga.</p>
+  <p class="hint" id="hint">🎤 Mic ek dafa dabayein — robot sunta rahe ga, bar bar dabana nahi pade ga. Jab aap bolein ge ya robot bole ga, screen par neeli lehren aayen gi.</p>
 </main>
 
 <script>
@@ -227,10 +244,20 @@
   var heard = document.getElementById('heard');
   var eq = document.getElementById('eq');
   var micBtn = document.getElementById('micBtn');
+  var micMain = document.getElementById('micMain');
+  var micSub = document.getElementById('micSub');
   var voiceBtn = document.getElementById('voiceBtn');
   var voiceLabel = document.getElementById('voiceLabel');
   var hintEl = document.getElementById('hint');
+  var defaultHint = hintEl.textContent;
   var voiceOn = true, listening = false, actx = null;
+  /* mic ek dafa on — phir robot khud sunta rehta hai, bar bar
+     dabana nahi padta. Bolte waqt sunna rukta hai (apni aawaz na
+     sune), bolna khatam hote hi khud dobara sunna shuru. */
+  var micModeOn = false, robotSpeaking = false;
+  var currentRec = null, restartTimer = null, firstListen = true;
+  var micStream = null, micSource = null, analyser = null;
+  var speakTimer = null, speakToken = 0, netErrCount = 0;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- bol kar jawab: asal Urdu aawaz ----------
@@ -239,6 +266,10 @@
      ya bigad jate hain. Ek hi jumla, button dabte hi foran bolna. */
   var ttsSupported = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
   var urduVoice = null, noTtsNoteShown = false;
+  /* Kuch viewer (Muse app ke andar wala) aawaz dete hi nahi —
+     wahan khamoshi rehti hai. Pehchan kar saaf bata do, aur
+     jawab likha + neeli lehron ke saath phir bhi aaye. */
+  var silentViewer = false, voiceCheckReady = false;
 
   function pickUrduVoice(){
     if (!ttsSupported) return;
@@ -250,55 +281,98 @@
       }
     } catch(e){ urduVoice = null; }
   }
+  function refreshVoiceNote(){
+    if (!ttsSupported) return;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch(e){}
+    if (voices.length === 0){
+      if (!voiceCheckReady) return; /* Chrome mein voices der se aati hain */
+      silentViewer = true;
+      voiceLabel.textContent = 'Bol Kar Jawab: Is Viewer Mein Band';
+      voiceBtn.setAttribute('aria-pressed', 'false');
+      hintEl.textContent = 'Is viewer mein robot ki aawaz band hai — Chrome mein kholein to robot bolay ga. Yahan jawab likha aaye ga aur neeli lehren nazar aayen gi.';
+    } else if (silentViewer){
+      silentViewer = false;
+      voiceLabel.textContent = voiceOn ? 'Bol Kar Jawab: On' : 'Bol Kar Jawab: Off';
+      voiceBtn.setAttribute('aria-pressed', String(voiceOn));
+      hintEl.textContent = defaultHint;
+    }
+  }
   if (ttsSupported){
     pickUrduVoice();
-    try { window.speechSynthesis.onvoiceschanged = pickUrduVoice; } catch(e){}
+    try {
+      window.speechSynthesis.onvoiceschanged = function(){ pickUrduVoice(); refreshVoiceNote(); };
+    } catch(e){}
+    setTimeout(function(){ voiceCheckReady = true; pickUrduVoice(); refreshVoiceNote(); }, 1800);
   }
 
   function speechUi(on){
+    robotSpeaking = on;
     stage.classList.toggle('speaking', on);
     eq.classList.toggle('on', on);
   }
+  function endSpeaking(token){
+    if (token !== speakToken) return;
+    clearTimeout(speakTimer); speakTimer = null;
+    speechUi(false);
+    resumeListeningIfNeeded(); /* bolna khatam — khud dobara sunna shuru */
+  }
   function stopSpeech(){
+    speakToken++;
+    clearTimeout(speakTimer); speakTimer = null;
     speechUi(false);
     if (ttsSupported){ try { window.speechSynthesis.cancel(); } catch(e){} }
   }
 
   function speak(showText, urduText){
-    if (!voiceOn) return;
+    if (!voiceOn){ resumeListeningIfNeeded(); return; }
+    pauseRecognition(); /* robot apni aawaz khud na sun le */
+    var token = ++speakToken;
+    speechUi(true); /* neeli lehren foran — aawaz ho ya khamoshi */
+    var text = urduText || showText;
+    var estMs = Math.min(12000, Math.max(2200, text.length * 115 + 1600));
+    clearTimeout(speakTimer);
+    speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
     if (!ttsSupported){
       if (!noTtsNoteShown){
         noTtsNoteShown = true;
         heard.textContent = 'Babar, yahan jawab likha aa raha hai — button sab kaam kar rahe hain.';
       }
-      return;
+      return; /* lehren timer par khud band ho jayen gi */
     }
     try {
       pickUrduVoice();
-      var u = new SpeechSynthesisUtterance(urduText || showText);
+      var u = new SpeechSynthesisUtterance(text);
       u.lang = 'ur-PK';
       if (urduVoice) u.voice = urduVoice;
       u.pitch = 0.65; u.rate = 0.92; u.volume = 1;
-      u.onstart = function(){ speechUi(true); };
-      u.onend = function(){ speechUi(false); };
-      u.onerror = function(){ speechUi(false); };
+      u.onstart = function(){
+        if (token !== speakToken) return;
+        speechUi(true);
+        clearTimeout(speakTimer);
+        speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
+      };
+      u.onend = function(){ endSpeaking(token); };
+      u.onerror = function(){ endSpeaking(token); };
       window.__mashUtterance = u;
       try { window.speechSynthesis.resume(); } catch(e){}
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending){
         window.speechSynthesis.cancel();
         setTimeout(function(){
-          try { window.speechSynthesis.speak(u); } catch(e){}
+          if (token !== speakToken) return;
+          try { window.speechSynthesis.speak(u); } catch(e){ endSpeaking(token); }
         }, 120);
       } else {
         window.speechSynthesis.speak(u);
       }
-    } catch(e){ speechUi(false); }
+    } catch(e){ endSpeaking(token); }
   }
 
   if (!ttsSupported){
+    silentViewer = true;
     voiceLabel.textContent = 'Bol Kar Jawab: Is Viewer Mein Band';
     voiceBtn.setAttribute('aria-pressed', 'false');
-    hintEl.textContent = 'Button dabayein ya likh kar bhejein — jawab upar likha aaye ga.';
+    hintEl.textContent = 'Is viewer mein robot ki aawaz band hai — Chrome mein kholein to robot bolay ga. Yahan jawab likha aaye ga aur neeli lehren nazar aayen gi.';
   }
 
   /* ---------- screen par likh kar + bol kar ---------- */
@@ -384,6 +458,93 @@
     setTimeout(function(){ stage.classList.remove(cls); }, ms);
   }
 
+  /* ---------- neeli lehren: aap bolein ya robot, screen par lehren ----------
+     Sunte waqt lehren aap ki aawaz ki taqat se uthti hain (mic ka
+     asal level); robot ke bolne par lehren us ke jumle ke saath
+     nachti hain. Khamoshi mein lehren ghayab. */
+  var waveCanvas = document.getElementById('waves');
+  var wctx = waveCanvas.getContext('2d');
+  var waveAmp = 0, wavePhase = 0, waveLastT = 0;
+  var levelData = null;
+  function resizeWaves(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    waveCanvas.width = Math.round(window.innerWidth * dpr);
+    waveCanvas.height = Math.round(window.innerHeight * dpr);
+    wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeWaves);
+  resizeWaves();
+  function micLevel(){
+    if (!analyser) return -1;
+    if (!levelData || levelData.length !== analyser.fftSize)
+      levelData = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(levelData);
+    var sum = 0;
+    for (var i = 0; i < levelData.length; i++){
+      var v = (levelData[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.sqrt(sum / levelData.length); /* 0 = khamoshi */
+  }
+  var waveLayers = [
+    { base:.60, mul:.55, len:1.0, speed:1.0, color:'56,182,255',  alpha:.16 },
+    { base:.71, mul:.80, len:1.35, speed:1.35, color:'30,155,255', alpha:.22 },
+    { base:.82, mul:1.0, len:.8,  speed:.8,  color:'11,111,214', alpha:.30 },
+    { base:.92, mul:.7,  len:1.7, speed:1.7, color:'56,182,255', alpha:.38 }
+  ];
+  function waveLoop(ts){
+    requestAnimationFrame(waveLoop);
+    var dt = Math.min(50, ts - (waveLastT || ts));
+    waveLastT = ts;
+    var target = 0;
+    if (robotSpeaking){
+      target = .55 + .38 * Math.abs(Math.sin(ts * .0058) + .55 * Math.sin(ts * .0163)) / 1.55;
+    } else if (micModeOn){
+      var lvl = micLevel();
+      target = lvl >= 0 ? Math.min(1, .16 + lvl * 2.6)
+                        : .34 + .13 * Math.sin(ts * .004);
+    }
+    waveAmp += (target - waveAmp) * .09;
+    var w = window.innerWidth, hgt = window.innerHeight;
+    wctx.clearRect(0, 0, w, hgt);
+    if (waveAmp < .012) return;
+    wavePhase += dt * (.0016 + waveAmp * .0024) * (reduced ? .3 : 1);
+    var fade = Math.min(1, waveAmp * 1.7);
+    var glow = wctx.createRadialGradient(w/2, hgt*.38, 10, w/2, hgt*.38, Math.max(w, hgt)*.55);
+    glow.addColorStop(0, 'rgba(56,182,255,' + (.20 * fade).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(56,182,255,0)');
+    wctx.fillStyle = glow;
+    wctx.fillRect(0, 0, w, hgt);
+    for (var li = 0; li < waveLayers.length; li++){
+      var L = waveLayers[li];
+      wctx.beginPath();
+      wctx.moveTo(0, hgt);
+      for (var x = 0; x <= w; x += 7){
+        var y = L.base * hgt
+          + Math.sin(x * .0085 * L.len + wavePhase * L.speed) * waveAmp * 52 * L.mul
+          + Math.sin(x * .021 * L.len - wavePhase * 1.6 * L.speed) * waveAmp * 17 * L.mul;
+        wctx.lineTo(x, y);
+      }
+      wctx.lineTo(w, hgt);
+      wctx.closePath();
+      wctx.fillStyle = 'rgba(' + L.color + ',' + (L.alpha * fade).toFixed(3) + ')';
+      wctx.fill();
+      if (li === waveLayers.length - 1){
+        wctx.beginPath();
+        for (var x2 = 0; x2 <= w; x2 += 7){
+          var y2 = L.base * hgt
+            + Math.sin(x2 * .0085 * L.len + wavePhase * L.speed) * waveAmp * 52 * L.mul
+            + Math.sin(x2 * .021 * L.len - wavePhase * 1.6 * L.speed) * waveAmp * 17 * L.mul;
+          if (x2 === 0) wctx.moveTo(x2, y2); else wctx.lineTo(x2, y2);
+        }
+        wctx.strokeStyle = 'rgba(160,225,255,' + (.8 * fade).toFixed(3) + ')';
+        wctx.lineWidth = 2.5;
+        wctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(waveLoop);
+
   /* ---------- jawab ---------- */
   function timeText(){
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
@@ -429,6 +590,11 @@
       say('Khuda hafiz, Babar. Main yahin pehra de raha hoon.',
           'خدا حافظ بابر۔ میں یہیں پہرہ دے رہا ہوں۔');
       stageAct('bow', 1950);
+    },
+    micOff: function(){
+      if (micModeOn) turnMicOff(true);
+      else say('Mic pehle hi band hai, Babar. 🎤 ek dafa dabayein to main sunna shuru kar dun ga.',
+               'مائیک پہلے ہی بند ہے بابر۔ ایک دفعہ دبائیں تو میں سننا شروع کر دوں گا۔');
     }
   };
   document.querySelectorAll('.controls button[data-act]').forEach(function(btn){
@@ -438,22 +604,24 @@
     });
   });
   voiceBtn.addEventListener('click', function(){
-    if (!ttsSupported){
-      say('Babar, yahan meri aawaz band hai — jawab upar likha aaye ga, button sab kaam karein ge.',
-          'بابر، یہاں میری آواز بند ہے، جواب اوپر لکھا آئے گا۔');
+    ensureAudio();
+    if (!ttsSupported || silentViewer){
+      say('Babar, is viewer mein meri aawaz band hai — Chrome mein kholein to main bolun ga. Yahan jawab likha aaye ga aur neeli lehren nazar aayen gi.',
+          'بابر، اس ویور میں میری آواز بند ہے، کروم میں کھولیں تو میں بولوں گا۔ یہاں جواب لکھا آئے گا اور نیلی لہریں نظر آئیں گی۔');
       return;
     }
     voiceOn = !voiceOn;
     voiceBtn.setAttribute('aria-pressed', String(voiceOn));
     voiceLabel.textContent = voiceOn ? 'Bol Kar Jawab: On' : 'Bol Kar Jawab: Off';
-    if (!voiceOn) stopSpeech();
+    if (!voiceOn){ stopSpeech(); resumeListeningIfNeeded(); }
     if (voiceOn) say('Bol kar jawab on hai, Babar. Main bol raha hoon.', 'بول کر جواب آن ہے بابر۔ میں بول رہا ہوں۔');
   });
 
-  /* ---------- aawaz sunna ---------- */
+  /* ---------- aawaz sunna: ek dafa on, phir musalsal ---------- */
   function understand(raw){
     var t = (' ' + raw.toLowerCase() + ' ');
     function has(){ for (var i = 0; i < arguments.length; i++) if (t.indexOf(arguments[i]) > -1) return true; return false; }
+    if (has('mic band','band karo','بند کرو','ruk jao','stop')) return 'micOff';
     if (has('salam','سلام','assalam','السلام')) return 'salam';
     if (has('taqat','طاقت','power','zor','زور')) return 'power';
     if (has('mash','ماش','matlab','مطلب','think','تھنک')) return 'mash';
@@ -465,86 +633,192 @@
     if (has('babar','بابر')) return 'kaun';
     return null;
   }
-  function setListening(on){
+  function setMicUi(on){
     listening = on;
     micBtn.classList.toggle('listening', on);
     stage.classList.toggle('listening', on);
-    micBtn.innerHTML = on ? '🔴&nbsp; Sun Raha Hoon… Boliye' : '🎙&nbsp; Aawaz Se Baat Karein';
+    micBtn.setAttribute('aria-pressed', String(on));
+    micMain.textContent = on ? 'Sun Raha Hoon… Boliye' : 'Aawaz Se Baat Karein';
+    micSub.textContent = on ? 'Band karne ke liye dobara dabayein — ya boliye “mic band karo”'
+                            : 'Ek dafa dabayein — robot sunta rahe ga';
   }
   function micDenied(){
-    setListening(false);
+    micModeOn = false;
+    setMicUi(false);
+    stopMicStream();
     say('Babar, yahan mic band hai — koi setting nahi karni. Neeche wale khane ko chhooein — keyboard ke mic se bol dein ya likh dein, main bol kar jawab dun ga.',
         'بابر، یہاں مائیک بند ہے، کوئی سیٹنگ نہیں کرنی۔ کی بورڈ کے مائیک سے بول دیں یا لکھ دیں، میں بول کر جواب دوں گا۔');
     var ti = document.getElementById('typeInput');
     if (ti) setTimeout(function(){ ti.focus(); }, 350);
   }
 
-  micBtn.addEventListener('click', function(){
-    ensureAudio();
-    if (listening) return;
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR){
-      micDenied();
-      return;
+  /* aap ki aawaz ka level — lehron ke liye (speaker tak nahi jata) */
+  function setupAnalyser(stream){
+    micStream = stream;
+    try {
+      ensureAudio();
+      if (!actx) return;
+      micSource = actx.createMediaStreamSource(stream);
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 512;
+      micSource.connect(analyser);
+    } catch(e){ analyser = null; }
+  }
+  function stopMicStream(){
+    if (micSource){ try { micSource.disconnect(); } catch(e){} micSource = null; }
+    analyser = null;
+    if (micStream){
+      micStream.getTracks().forEach(function(tr){ tr.stop(); });
+      micStream = null;
     }
+  }
+
+  function pauseRecognition(){
+    if (currentRec){
+      var rec = currentRec;
+      currentRec = null;
+      try { rec.abort(); } catch(e){}
+    }
+  }
+  function resumeListeningIfNeeded(delay){
+    if (!micModeOn || robotSpeaking || currentRec) return;
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(function(){
+      if (micModeOn && !robotSpeaking && !currentRec) startListening();
+    }, delay || 350);
+  }
+
+  function turnMicOn(){
+    ensureAudio();
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR){ micDenied(); return; }
     stopSpeech();
+    micModeOn = true;
+    firstListen = true;
+    netErrCount = 0;
+    setMicUi(true);
     /* Pehle ijazat maango — yehi qadam Allow wala box laata hai.
-       Seedha sunna shuru karne se band ijazat par box aata hi nahi. */
+       Stream khula rakho taake lehren aap ki aawaz se uthen. */
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
       navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
-        stream.getTracks().forEach(function(tr){ tr.stop(); });
-        startListening(SR);
+        if (!micModeOn){
+          stream.getTracks().forEach(function(tr){ tr.stop(); });
+          return;
+        }
+        setupAnalyser(stream);
+        startListening();
       }).catch(function(){ micDenied(); });
     } else {
-      startListening(SR);
+      startListening();
     }
+  }
+  function turnMicOff(announce){
+    micModeOn = false;
+    clearTimeout(restartTimer);
+    pauseRecognition();
+    stopMicStream();
+    setMicUi(false);
+    if (announce){
+      say('Mic band kar diya, Babar. Jab chahein, 🎤 ek dafa daba dein — main phir sunta rahun ga.',
+          'مائیک بند کر دیا بابر۔ جب چاہیں، ایک دفعہ دبا دیں، میں پھر سنتا رہوں گا۔');
+      stageAct('bow', 1950);
+    }
+  }
+
+  micBtn.addEventListener('click', function(){
+    ensureAudio();
+    if (micModeOn) turnMicOff(true);
+    else turnMicOn();
   });
 
-  function startListening(SR){
+  function startListening(){
+    if (!micModeOn || robotSpeaking || currentRec) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR){ micDenied(); return; }
     var rec = new SR();
     rec.lang = 'ur-PK'; rec.interimResults = true; rec.maxAlternatives = 1;
-    var gotFinal = false;
+    currentRec = rec;
     rec.onstart = function(){
-      setListening(true);
-      bubble.textContent = 'Sun raha hoon, Babar… boliye.';
-      heard.textContent = '';
+      if (rec !== currentRec) return;
+      if (firstListen){
+        firstListen = false;
+        bubble.textContent = 'Sun raha hoon, Babar… boliye. Main sunta rahun ga — bar bar dabana nahi pade ga.';
+        heard.textContent = '';
+      }
     };
     rec.onresult = function(e){
+      if (rec !== currentRec) return;
+      netErrCount = 0;
       var txt = '', isFinal = false;
       for (var i = e.resultIndex; i < e.results.length; i++){
         txt += e.results[i][0].transcript;
         if (e.results[i].isFinal) isFinal = true;
       }
-      heard.innerHTML = 'Aap ne kaha: <b></b>';
-      heard.querySelector('b').textContent = '“' + txt + '”';
+      if (txt.trim()){
+        heard.innerHTML = 'Aap ne kaha: <b></b>';
+        heard.querySelector('b').textContent = '“' + txt + '”';
+      }
       if (isFinal && txt.trim()){
-        gotFinal = true;
         var act = understand(txt);
         if (act) actions[act]();
-        else say('Samajh gaya, Babar. Aap ne kaha: “' + txt.trim() + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein.',
-                 'سمجھ گیا بابر۔ میں حاضر ہوں، سلام، طاقت یا ماش کا مطلب پوچھ کر دیکھیں۔');
+        else say('Samajh gaya, Babar. Aap ne kaha: “' + txt.trim() + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein. Main sunta rahun ga.',
+                 'سمجھ گیا بابر۔ میں حاضر ہوں، سلام، طاقت یا ماش کا مطلب پوچھ کر دیکھیں۔ میں سنتا رہوں گا۔');
+        /* jawab bolne ke baad speak() khud dobara sunna shuru kar de ga */
       }
     };
     rec.onerror = function(e){
-      setListening(false);
+      if (rec !== currentRec) return;
+      currentRec = null;
+      if (!micModeOn || robotSpeaking) return;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
         micDenied();
-      } else if (e.error === 'no-speech'){
-        say('Aawaz nahi aayi, Babar. Dobara button daba kar boliye.',
-            'آواز نہیں آئی بابر۔ دوبارہ بٹن دبا کر بولیے۔');
-      } else if (!gotFinal){
-        say('Aawaz saaf nahi aayi, Babar. Dobara koshish karein.',
-            'آواز صاف نہیں آئی بابر۔ دوبارہ کوشش کریں۔');
+      } else if (e.error === 'audio-capture'){
+        /* mic stream lehron ke liye khula tha aur sunne mein rukawat
+           bana — stream chhor kar sirf sunna dobara shuru karo */
+        stopMicStream();
+        resumeListeningIfNeeded(400);
+      } else if (e.error === 'network'){
+        netErrCount++;
+        if (netErrCount > 6){
+          turnMicOff(false);
+          say('Babar, internet ki wajah se aawaz ruk gayi hai. 🎤 dobara daba kar koshish karein, ya neeche likh dein.',
+              'بابر، انٹرنیٹ کی وجہ سے آواز رک گئی ہے۔ دوبارہ دبا کر کوشش کریں، یا نیچے لکھ دیں۔');
+        } else {
+          resumeListeningIfNeeded(1100);
+        }
+      } else {
+        /* no-speech / aborted waghera — khamoshi se dobara sunna shuru,
+           Babar ko button nahi dabana pade ga */
+        resumeListeningIfNeeded(300);
       }
     };
-    rec.onend = function(){ setListening(false); };
+    rec.onend = function(){
+      if (rec !== currentRec) return;
+      currentRec = null;
+      resumeListeningIfNeeded(300);
+    };
     try{ rec.start(); }
     catch(err){
-      setListening(false);
-      say('Babar, microphone shuru nahi ho saka. Dobara button dabayein.',
-          'بابر، مائیکروفون شروع نہیں ہو سکا۔ دوبارہ بٹن دبائیں۔');
+      if (currentRec === rec) currentRec = null;
+      netErrCount++;
+      if (netErrCount > 6){
+        turnMicOff(false);
+        say('Babar, microphone shuru nahi ho saka. 🎤 dobara daba kar koshish karein.',
+            'بابر، مائیکروفون شروع نہیں ہو سکا۔ دوبارہ دبا کر کوشش کریں۔');
+      } else {
+        resumeListeningIfNeeded(700);
+      }
     }
   }
+
+  /* page peeche chala jaye to sunna roko, wapas aaye to khud shuru */
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){
+      pauseRecognition();
+    } else {
+      resumeListeningIfNeeded(400);
+    }
+  });
 
   /* ---------- likh kar baat (mic ke baghair bhi) ---------- */
   var typeForm = document.getElementById('typeForm');
@@ -573,7 +847,6 @@
   var tapIdx = 0;
   stage.addEventListener('click', function(){
     ensureAudio();
-    if (listening) return;
     var l = tapLines[tapIdx % tapLines.length]; tapIdx++;
     say(l.show, l.urdu);
     stageAct(tapIdx % 2 ? 'bow' : 'turn', 2000);
