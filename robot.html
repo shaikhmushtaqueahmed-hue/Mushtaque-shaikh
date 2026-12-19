@@ -263,6 +263,36 @@
   var recLangs = ['ur-PK', 'ur', 'en-PK'], langIdx = 0, rapidEnds = 0;
   var micStream = null, micSource = null, analyser = null;
   var speakTimer = null, speakToken = 0, netErrCount = 0;
+  /* Tunn-tunn aur "apni marzi ka jawab" ki asal wajahen:
+     (1) Android Chrome har naye sunne wale session par beep bajata
+         hai — pehle har jumle/khamoshi par session band ho kar
+         90-120ms mein dobara shuru hota tha, is liye musalsal
+         tunn tunn. Ab ek lamba session (continuous) chalta hai,
+         jawab ke gird session band nahi hota, aur dobara shuru
+         hone mein bhi waqfa rakha hai.
+     (2) Robot bolte waqt session abort hota tha aur bolna khatam
+         hote hi 90ms mein mic khul jata tha — robot apni hi aawaz
+         sun kar khud ko jawab de deta tha. Ab bolne ke dauran aur
+         us ke baad kuch der tak suni hui baat nazar-andaz hoti hai,
+         aur robot ke apne jumle se milti baat bhi pehchan kar
+         chhor di jati hai.
+     (3) Shor ke chhote tukde bhi jawab pa lete thay. Ab sirf saaf
+         command ya lambi saaf baat par jawab milta hai. */
+  var guardUntil = 0, lastSpoken = '', lastSpokenAt = 0;
+  var lastRepliedText = '', lastRepliedAt = 0;
+  function normWords(s){
+    return (s || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/).filter(function(w){ return w.length > 2; });
+  }
+  function isEcho(txt){
+    if (!lastSpoken || Date.now() - lastSpokenAt > 9000) return false;
+    var words = normWords(txt);
+    if (!words.length) return false;
+    var spoken = ' ' + normWords(lastSpoken).join(' ') + ' ';
+    var hit = 0;
+    words.forEach(function(w){ if (spoken.indexOf(' ' + w + ' ') > -1) hit++; });
+    return hit / words.length >= 0.65;
+  }
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- bol kar jawab: asal Urdu aawaz ----------
@@ -320,7 +350,12 @@
     if (token !== speakToken) return;
     clearTimeout(speakTimer); speakTimer = null;
     speechUi(false);
-    resumeListeningIfNeeded(); /* bolna khatam — khud dobara sunna shuru */
+    /* Bolna khatam hone ke baad bhi thodi der mic ki baat nazar-andaz
+       karo — speaker ki goonj robot apni aawaz samajh kar khud ko
+       jawab na de de. Phir khud dobara sunna shuru. */
+    guardUntil = Date.now() + 900;
+    lastSpokenAt = Date.now();
+    resumeListeningIfNeeded(700);
   }
   function stopSpeech(){
     speakToken++;
@@ -330,16 +365,19 @@
   }
 
   function speak(showText, urduText){
-    if (!voiceOn){ resumeListeningIfNeeded(); return; }
-    pauseRecognition(); /* robot apni aawaz khud na sun le */
+    if (!voiceOn){ resumeListeningIfNeeded(400); return; }
+    /* Sunne wala session band MAT karo — band/shuru par Android
+       beep (tunn) bajata hai. Session chalta rahe; bolne ke dauran
+       suni hui baat robotSpeaking + guard se nazar-andaz hogi. */
     var token = ++speakToken;
     speechUi(true); /* neeli lehren foran — aawaz ho ya khamoshi */
     var text = urduText || showText;
-    /* Fallback timer chhota rakho: Android par onend aksar der se
-       aata hai ya aata hi nahi, aur lamba timer robot ko "bol raha
-       hai" ki haalat mein rok kar dobara sunna late kar deta tha —
-       yehi reply delay ki ek bari wajah thi. */
-    var estMs = Math.min(9000, Math.max(1600, text.length * 72 + 800));
+    lastSpoken = showText + ' ' + text;
+    lastSpokenAt = Date.now();
+    /* Fallback timer: aawaz se pehle khatam ho jaye to mic robot ki
+       apni aawaz sun leta tha (apni marzi ka jawab). Is liye andaza
+       generous rakho; asal khatam onend/poll se pehchana jata hai. */
+    var estMs = Math.min(15000, Math.max(2200, text.length * 100 + 1400));
     clearTimeout(speakTimer);
     speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
     if (!ttsSupported){
@@ -364,9 +402,11 @@
         speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
         /* onend na aaye to bhi: aawaz rukte hi pehchan lo aur
            foran dobara sunna shuru karo, timer ka intezaar nahi. */
+        var pollStart = Date.now();
         var poll = setInterval(function(){
           if (token !== speakToken || !robotSpeaking){ clearInterval(poll); return; }
-          if (started && !window.speechSynthesis.speaking && !window.speechSynthesis.pending){
+          if (started && Date.now() - pollStart > 1300 &&
+              !window.speechSynthesis.speaking && !window.speechSynthesis.pending){
             clearInterval(poll);
             endSpeaking(token);
           }
@@ -642,18 +682,28 @@
 
   /* ---------- aawaz sunna: ek dafa on, phir musalsal ---------- */
   function understand(raw){
-    var t = (' ' + raw.toLowerCase() + ' ');
-    function has(){ for (var i = 0; i < arguments.length; i++) if (t.indexOf(arguments[i]) > -1) return true; return false; }
+    /* Roman alfaaz poore lafz ke tor par milao — pehle 'sur' jaisa
+       tukda kisi bhi lafz ke andar mil jata tha aur shor par bhi
+       robot apni marzi se chal padta tha. Urdu script ke liye bhi
+       bare aam tukde ('سر', 'زور') hata diye hain. */
+    var t = ' ' + raw.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ') + ' ';
+    function has(){
+      for (var i = 0; i < arguments.length; i++){
+        var k = arguments[i];
+        if (/^[a-z ]+$/.test(k)){ if (t.indexOf(' ' + k + ' ') > -1) return true; }
+        else if (t.indexOf(k) > -1) return true;
+      }
+      return false;
+    }
     if (has('mic band','band karo','بند کرو','ruk jao','stop')) return 'micOff';
     if (has('salam','سلام','assalam','السلام')) return 'salam';
-    if (has('taqat','طاقت','power','zor','زور')) return 'power';
+    if (has('taqat','طاقت','power')) return 'power';
     if (has('mash','ماش','matlab','مطلب','think','تھنک')) return 'mash';
-    if (has('sur','سر','gaana','گانا','music','dhun','دھن','gana')) return 'sur';
-    if (has('kaun','کون','naam','نام','who')) return 'kaun';
+    if (has('sur lagao','سر لگاؤ','gaana','گانا','music','dhun','دھن','gana')) return 'sur';
+    if (has('kaun','کون ہو','naam kya','نام کیا','who are you','tum kaun')) return 'kaun';
     if (has('waqt','وقت','time','baje','بجے','bajay')) return 'waqt';
-    if (has('shukriya','شکریہ','thanks','thank')) return 'shukriya';
+    if (has('shukriya','شکریہ','thanks','thank you')) return 'shukriya';
     if (has('khuda hafiz','خدا حافظ','allah hafiz','اللہ حافظ','bye')) return 'khudahafiz';
-    if (has('babar','بابر')) return 'kaun';
     return null;
   }
   function setMicUi(on){
@@ -708,9 +758,11 @@
   function resumeListeningIfNeeded(delay){
     if (!micModeOn || robotSpeaking || currentRec) return;
     clearTimeout(restartTimer);
+    /* Har restart par Android beep bajata hai — foran restart hi
+       tunn-tunn thi. Kam az kam ~700ms ka waqfa hamesha rakho. */
     restartTimer = setTimeout(function(){
       if (micModeOn && !robotSpeaking && !currentRec) startListening();
-    }, delay || 90);
+    }, Math.max(700, delay || 700));
   }
 
   function turnMicOn(){
@@ -767,20 +819,32 @@
     if (!SR){ micDenied(); return; }
     var rec = new SR();
     rec.lang = recLangs[langIdx]; rec.interimResults = true; rec.maxAlternatives = 1;
-    rec.continuous = false;
+    /* Ek lamba session: har jumle par session band/shuru hone se hi
+       Android ki tunn-tunn beep bajti thi. Continuous session mein
+       robot khamoshi aur jumlon ke darmiyan sunta rehta hai. */
+    rec.continuous = true;
     currentRec = rec;
-    var replied = false, gotResult = false, sessionStart = Date.now();
+    var gotResult = false, sessionStart = Date.now(), lastFinalIdx = -1;
     function replyNow(txt){
-      if (replied) return;
-      replied = true;
-      if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
-      if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
-      pauseRecognition(); /* sunna band, phir jawab — mic khali ho */
-      var act = understand(txt);
+      var clean = txt.trim();
+      if (!clean || robotSpeaking || Date.now() < guardUntil) return;
+      if (isEcho(clean)) return; /* robot ki apni aawaz ki goonj */
+      var key = clean.toLowerCase();
+      if (key === lastRepliedText && Date.now() - lastRepliedAt < 4000) return;
+      var act = understand(clean);
+      var words = clean.split(/\s+/).filter(Boolean);
+      /* Shor ke chhote tukdon par jawab nahi — sirf saaf command,
+         ya kam az kam teen lafzon ki saaf baat. Warna robot shor
+         sun kar apni marzi se bolta rehta tha. */
+      if (!act && words.length < 3 && clean.length < 14) return;
+      lastRepliedText = key; lastRepliedAt = Date.now();
+      heard.innerHTML = 'Aap ne kaha: <b></b>';
+      heard.querySelector('b').textContent = '“' + clean + '”';
+      /* Session band nahi karte (beep!); bolne ke dauran guard
+         suni hui baat ko nazar-andaz kar de ga. */
       if (act) actions[act]();
-      else say('Samajh gaya, Babar. Aap ne kaha: “' + txt.trim() + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein. Main sunta rahun ga.',
+      else say('Samajh gaya, Babar. Aap ne kaha: “' + clean + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein. Main sunta rahun ga.',
                'سمجھ گیا بابر۔ میں حاضر ہوں، سلام، طاقت یا ماش کا مطلب پوچھ کر دیکھیں۔ میں سنتا رہوں گا۔');
-      /* jawab bolne ke baad speak() khud dobara sunna shuru kar de ga */
     }
     rec.onstart = function(){
       if (rec !== currentRec) return;
@@ -790,55 +854,59 @@
         heard.textContent = '';
       }
     };
-    /* Aawaz waqai aa rahi hai ya nahi — Babar ko screen par nazar
-       aaye, taake khamoshi ka matlab saaf ho. */
     rec.onspeechstart = function(){
-      if (rec !== currentRec || replied) return;
+      if (rec !== currentRec || robotSpeaking) return;
       rec._heardSound = true;
       heard.textContent = '🎤 Aawaz aa rahi hai…';
     };
     rec.onsoundstart = function(){
-      if (rec !== currentRec || replied) return;
+      if (rec !== currentRec) return;
       rec._heardSound = true;
     };
-    /* Watchdog: session zinda dikhe magar 10 second tak na aawaz
-       aaye na result — ye atka hua session hai. Use khatam karke
-       khud dobara sunna shuru karo, Babar ko button na dabana pade. */
+    /* Watchdog lamba rakha hai: atka session 20 second mein ek dafa
+       restart hoga — pehle 10 second par abort+restart bhi beep
+       ki ek wajah tha. */
     rec._watchdog = setTimeout(function(){
       rec._watchdog = null;
-      if (rec !== currentRec || replied || gotResult || rec._heardSound) return;
+      if (rec !== currentRec || gotResult || rec._heardSound || robotSpeaking) return;
       currentRec = null;
       try { rec.abort(); } catch(e){}
-      resumeListeningIfNeeded(250);
-    }, 10000);
+      resumeListeningIfNeeded(900);
+    }, 20000);
     rec.onresult = function(e){
-      if (rec !== currentRec || replied) return;
+      if (rec !== currentRec) return;
       netErrCount = 0; rapidEnds = 0; gotResult = true;
       if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
-      var txt = '', isFinal = false;
+      /* Robot bol raha ho ya abhi bola ho to ye usi ki goonj hai —
+         nazar-andaz karo, jawab mat do. */
+      if (robotSpeaking || Date.now() < guardUntil) return;
+      var finalTxt = '', interimTxt = '';
       for (var i = e.resultIndex; i < e.results.length; i++){
-        txt += e.results[i][0].transcript;
-        if (e.results[i].isFinal) isFinal = true;
+        if (e.results[i].isFinal){
+          if (i > lastFinalIdx){ finalTxt += e.results[i][0].transcript; lastFinalIdx = i; }
+        } else {
+          interimTxt += e.results[i][0].transcript;
+        }
       }
-      if (txt.trim()){
-        heard.innerHTML = 'Aap ne kaha: <b></b>';
-        heard.querySelector('b').textContent = '“' + txt + '”';
+      if (finalTxt.trim()){
+        if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
+        replyNow(finalTxt);
+        return;
       }
-      if (!txt.trim()) return;
-      if (isFinal){ replyNow(txt); return; }
-      /* FORAN JAWAB: pehle robot Chrome ke final result ka intezaar
-         karta tha — Urdu mein final aane mein kai second lag jate
-         hain, yehi reply delay tha. Ab interim (aadhi) baat par hi:
-         command pehchan li jaye aur baat ~380ms ruk jaye to jawab
-         foran; aam baat par ~1.2s rukne par jawab. Har naye lafz
-         par timer dobara shuru hota hai, is liye jumla adhoora
-         nahi kata jata. */
+      var txt = interimTxt.trim();
+      if (!txt) return;
+      heard.innerHTML = 'Aap ne kaha: <b></b>';
+      heard.querySelector('b').textContent = '“' + txt + '”';
+      /* Final result Urdu mein der se aata hai, is liye saaf command
+         ruk jaye to jawab de do — magar pehle se zyada sabr ke saath
+         (650ms command / 1600ms aam baat) taake shor ke tukde aur
+         adhoore jumle jawab na pa lein. */
       if (rec._stableTimer) clearTimeout(rec._stableTimer);
-      var waitMs = understand(txt) ? 380 : 1200;
+      var waitMs = understand(txt) ? 650 : 1600;
       var snapshot = txt;
       rec._stableTimer = setTimeout(function(){
         rec._stableTimer = null;
-        if (rec === currentRec && micModeOn && !robotSpeaking) replyNow(snapshot);
+        if (rec === currentRec && micModeOn) replyNow(snapshot);
       }, waitMs);
     };
     rec.onerror = function(e){
@@ -848,12 +916,10 @@
       if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
       if (!micModeOn || robotSpeaking) return;
       if (e.error === 'language-not-supported'){
-        /* Is zabaan mein sunna mumkin nahi — agli zabaan azmao,
-           wohi zabaan bar bar restart karke behra mat bano. */
         if (langIdx < recLangs.length - 1){
           langIdx++;
           heard.textContent = '🎤 Sun raha hoon… boliye.';
-          resumeListeningIfNeeded(300);
+          resumeListeningIfNeeded(900);
         } else {
           turnMicOff(false);
           say('Babar, is phone par aawaz sunna kaam nahi kar raha. Neeche likh dein ya button dabayein — main bol kar jawab dun ga.',
@@ -862,10 +928,8 @@
       } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
         micDenied();
       } else if (e.error === 'audio-capture'){
-        /* mic stream lehron ke liye khula tha aur sunne mein rukawat
-           bana — stream chhor kar sirf sunna dobara shuru karo */
         stopMicStream();
-        resumeListeningIfNeeded(150);
+        resumeListeningIfNeeded(900);
       } else if (e.error === 'network'){
         netErrCount++;
         if (netErrCount > 6){
@@ -873,12 +937,12 @@
           say('Babar, internet ki wajah se aawaz ruk gayi hai. 🎤 dobara daba kar koshish karein, ya neeche likh dein.',
               'بابر، انٹرنیٹ کی وجہ سے آواز رک گئی ہے۔ دوبارہ دبا کر کوشش کریں، یا نیچے لکھ دیں۔');
         } else {
-          resumeListeningIfNeeded(1100);
+          resumeListeningIfNeeded(1800);
         }
       } else {
-        /* no-speech / aborted waghera — khamoshi se dobara sunna shuru,
-           Babar ko button nahi dabana pade ga */
-        resumeListeningIfNeeded(120);
+        /* no-speech / aborted — waqfe ke saath dobara sunna shuru,
+           foran restart par beep bajti hai */
+        resumeListeningIfNeeded(900);
       }
     };
     rec.onend = function(){
@@ -886,19 +950,19 @@
       currentRec = null;
       if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
       if (rec._watchdog){ clearTimeout(rec._watchdog); rec._watchdog = null; }
-      /* Session foran khatam ho jaye aur kuch suna bhi na ho to ye
-         kharab session hai — thoda ruk kar dobara shuru karo
-         (foran restart par Chrome sunna band kar deta hai), aur
-         bar bar aisa ho to agli zabaan azmao. */
-      if (!gotResult && Date.now() - sessionStart < 900){
+      if (!micModeOn || robotSpeaking) return;
+      /* Session foran khatam ho aur kuch suna bhi na ho to ye kharab
+         session hai — waqfa barha kar dobara shuru karo, aur bar bar
+         aisa ho to agli zabaan azmao. Waqfa hi tunn-tunn rokta hai. */
+      if (!gotResult && Date.now() - sessionStart < 1200){
         rapidEnds++;
-        if (rapidEnds >= 5 && langIdx < recLangs.length - 1){
+        if (rapidEnds >= 4 && langIdx < recLangs.length - 1){
           langIdx++; rapidEnds = 0;
         }
-        resumeListeningIfNeeded(Math.min(2500, 350 * rapidEnds));
+        resumeListeningIfNeeded(Math.min(5000, 900 * rapidEnds));
       } else {
         rapidEnds = 0;
-        resumeListeningIfNeeded(90);
+        resumeListeningIfNeeded(800);
       }
     };
     try{ rec.start(); }
@@ -911,7 +975,7 @@
         say('Babar, microphone shuru nahi ho saka. 🎤 dobara daba kar koshish karein.',
             'بابر، مائیکروفون شروع نہیں ہو سکا۔ دوبارہ دبا کر کوشش کریں۔');
       } else {
-        resumeListeningIfNeeded(700);
+        resumeListeningIfNeeded(1200);
       }
     }
   }
