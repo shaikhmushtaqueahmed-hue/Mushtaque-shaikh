@@ -330,7 +330,11 @@
     var token = ++speakToken;
     speechUi(true); /* neeli lehren foran — aawaz ho ya khamoshi */
     var text = urduText || showText;
-    var estMs = Math.min(12000, Math.max(2200, text.length * 115 + 1600));
+    /* Fallback timer chhota rakho: Android par onend aksar der se
+       aata hai ya aata hi nahi, aur lamba timer robot ko "bol raha
+       hai" ki haalat mein rok kar dobara sunna late kar deta tha —
+       yehi reply delay ki ek bari wajah thi. */
+    var estMs = Math.min(9000, Math.max(1600, text.length * 72 + 800));
     clearTimeout(speakTimer);
     speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
     if (!ttsSupported){
@@ -346,11 +350,22 @@
       u.lang = 'ur-PK';
       if (urduVoice) u.voice = urduVoice;
       u.pitch = 0.65; u.rate = 0.92; u.volume = 1;
+      var started = false;
       u.onstart = function(){
         if (token !== speakToken) return;
+        started = true;
         speechUi(true);
         clearTimeout(speakTimer);
         speakTimer = setTimeout(function(){ endSpeaking(token); }, estMs);
+        /* onend na aaye to bhi: aawaz rukte hi pehchan lo aur
+           foran dobara sunna shuru karo, timer ka intezaar nahi. */
+        var poll = setInterval(function(){
+          if (token !== speakToken || !robotSpeaking){ clearInterval(poll); return; }
+          if (started && !window.speechSynthesis.speaking && !window.speechSynthesis.pending){
+            clearInterval(poll);
+            endSpeaking(token);
+          }
+        }, 280);
       };
       u.onend = function(){ endSpeaking(token); };
       u.onerror = function(){ endSpeaking(token); };
@@ -361,7 +376,7 @@
         setTimeout(function(){
           if (token !== speakToken) return;
           try { window.speechSynthesis.speak(u); } catch(e){ endSpeaking(token); }
-        }, 120);
+        }, 60);
       } else {
         window.speechSynthesis.speak(u);
       }
@@ -494,7 +509,10 @@
   ];
   function waveLoop(ts){
     requestAnimationFrame(waveLoop);
-    var dt = Math.min(50, ts - (waveLastT || ts));
+    /* ~30fps kaafi hai — poori screen ki drawing har frame par
+       phone ko slow karke sunne-bolne mein delay laati thi. */
+    if (ts - waveLastT < 32) return;
+    var dt = Math.min(80, ts - (waveLastT || ts));
     waveLastT = ts;
     var target = 0;
     if (robotSpeaking){
@@ -504,7 +522,7 @@
       target = lvl >= 0 ? Math.min(1, .16 + lvl * 2.6)
                         : .34 + .13 * Math.sin(ts * .004);
     }
-    waveAmp += (target - waveAmp) * .09;
+    waveAmp += (target - waveAmp) * .17;
     var w = window.innerWidth, hgt = window.innerHeight;
     wctx.clearRect(0, 0, w, hgt);
     if (waveAmp < .012) return;
@@ -519,7 +537,7 @@
       var L = waveLayers[li];
       wctx.beginPath();
       wctx.moveTo(0, hgt);
-      for (var x = 0; x <= w; x += 7){
+      for (var x = 0; x <= w; x += 11){
         var y = L.base * hgt
           + Math.sin(x * .0085 * L.len + wavePhase * L.speed) * waveAmp * 52 * L.mul
           + Math.sin(x * .021 * L.len - wavePhase * 1.6 * L.speed) * waveAmp * 17 * L.mul;
@@ -531,7 +549,7 @@
       wctx.fill();
       if (li === waveLayers.length - 1){
         wctx.beginPath();
-        for (var x2 = 0; x2 <= w; x2 += 7){
+        for (var x2 = 0; x2 <= w; x2 += 11){
           var y2 = L.base * hgt
             + Math.sin(x2 * .0085 * L.len + wavePhase * L.speed) * waveAmp * 52 * L.mul
             + Math.sin(x2 * .021 * L.len - wavePhase * 1.6 * L.speed) * waveAmp * 17 * L.mul;
@@ -677,6 +695,7 @@
     if (currentRec){
       var rec = currentRec;
       currentRec = null;
+      if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
       try { rec.abort(); } catch(e){}
     }
   }
@@ -685,11 +704,12 @@
     clearTimeout(restartTimer);
     restartTimer = setTimeout(function(){
       if (micModeOn && !robotSpeaking && !currentRec) startListening();
-    }, delay || 350);
+    }, delay || 90);
   }
 
   function turnMicOn(){
     ensureAudio();
+    pickUrduVoice(); /* aawaz pehle se tayyar — jawab mein der na ho */
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR){ micDenied(); return; }
     stopSpeech();
@@ -737,7 +757,19 @@
     if (!SR){ micDenied(); return; }
     var rec = new SR();
     rec.lang = 'ur-PK'; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec.continuous = false;
     currentRec = rec;
+    var replied = false;
+    function replyNow(txt){
+      if (replied) return;
+      replied = true;
+      if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
+      var act = understand(txt);
+      if (act) actions[act]();
+      else say('Samajh gaya, Babar. Aap ne kaha: “' + txt.trim() + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein. Main sunta rahun ga.',
+               'سمجھ گیا بابر۔ میں حاضر ہوں، سلام، طاقت یا ماش کا مطلب پوچھ کر دیکھیں۔ میں سنتا رہوں گا۔');
+      /* jawab bolne ke baad speak() khud dobara sunna shuru kar de ga */
+    }
     rec.onstart = function(){
       if (rec !== currentRec) return;
       if (firstListen){
@@ -747,7 +779,7 @@
       }
     };
     rec.onresult = function(e){
-      if (rec !== currentRec) return;
+      if (rec !== currentRec || replied) return;
       netErrCount = 0;
       var txt = '', isFinal = false;
       for (var i = e.resultIndex; i < e.results.length; i++){
@@ -758,17 +790,27 @@
         heard.innerHTML = 'Aap ne kaha: <b></b>';
         heard.querySelector('b').textContent = '“' + txt + '”';
       }
-      if (isFinal && txt.trim()){
-        var act = understand(txt);
-        if (act) actions[act]();
-        else say('Samajh gaya, Babar. Aap ne kaha: “' + txt.trim() + '”. Main hazir hoon — salam, taqat, ya MASH ka matlab poochh kar dekhein. Main sunta rahun ga.',
-                 'سمجھ گیا بابر۔ میں حاضر ہوں، سلام، طاقت یا ماش کا مطلب پوچھ کر دیکھیں۔ میں سنتا رہوں گا۔');
-        /* jawab bolne ke baad speak() khud dobara sunna shuru kar de ga */
-      }
+      if (!txt.trim()) return;
+      if (isFinal){ replyNow(txt); return; }
+      /* FORAN JAWAB: pehle robot Chrome ke final result ka intezaar
+         karta tha — Urdu mein final aane mein kai second lag jate
+         hain, yehi reply delay tha. Ab interim (aadhi) baat par hi:
+         command pehchan li jaye aur baat ~380ms ruk jaye to jawab
+         foran; aam baat par ~1.2s rukne par jawab. Har naye lafz
+         par timer dobara shuru hota hai, is liye jumla adhoora
+         nahi kata jata. */
+      if (rec._stableTimer) clearTimeout(rec._stableTimer);
+      var waitMs = understand(txt) ? 380 : 1200;
+      var snapshot = txt;
+      rec._stableTimer = setTimeout(function(){
+        rec._stableTimer = null;
+        if (rec === currentRec && micModeOn && !robotSpeaking) replyNow(snapshot);
+      }, waitMs);
     };
     rec.onerror = function(e){
       if (rec !== currentRec) return;
       currentRec = null;
+      if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
       if (!micModeOn || robotSpeaking) return;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed'){
         micDenied();
@@ -776,7 +818,7 @@
         /* mic stream lehron ke liye khula tha aur sunne mein rukawat
            bana — stream chhor kar sirf sunna dobara shuru karo */
         stopMicStream();
-        resumeListeningIfNeeded(400);
+        resumeListeningIfNeeded(150);
       } else if (e.error === 'network'){
         netErrCount++;
         if (netErrCount > 6){
@@ -789,13 +831,14 @@
       } else {
         /* no-speech / aborted waghera — khamoshi se dobara sunna shuru,
            Babar ko button nahi dabana pade ga */
-        resumeListeningIfNeeded(300);
+        resumeListeningIfNeeded(120);
       }
     };
     rec.onend = function(){
       if (rec !== currentRec) return;
       currentRec = null;
-      resumeListeningIfNeeded(300);
+      if (rec._stableTimer){ clearTimeout(rec._stableTimer); rec._stableTimer = null; }
+      resumeListeningIfNeeded(90);
     };
     try{ rec.start(); }
     catch(err){
@@ -816,7 +859,7 @@
     if (document.hidden){
       pauseRecognition();
     } else {
-      resumeListeningIfNeeded(400);
+      resumeListeningIfNeeded(150);
     }
   });
 
