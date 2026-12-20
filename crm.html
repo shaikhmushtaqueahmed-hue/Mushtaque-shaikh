@@ -675,7 +675,7 @@ function fmt(d){if(!d)return'—';var p=d.split('-');return new Date(+p[0],+p[1]
 function ic(n){return'<svg stroke="currentColor"><use href="#i-'+n+'"/></svg>'}
 function toast(m,err){var t=document.getElementById('toast');t.textContent=m;t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},err?4200:2600)}
 var missShow={},tgEdit='',fbRate=0,shopQ='',shopTown='',shopLim=30,showImp=false,tq=0;
-function shareApp(){var d={title:'RouteClose \u2014 Daily close, orders, khata, stock and team targets',text:'RouteClose by Mushtaque Ahmed Shaikh \u2014 daily close, orders, khata, stock and team targets in one place.',url:location.href};if(navigator.share){navigator.share(d).catch(function(){})}else{copy(location.href,'Link copied. Paste it in WhatsApp.')}}
+window.shareApp=function(){var d={title:'RouteClose \u2014 Daily close, orders, khata, stock and team targets',text:'RouteClose by Mushtaque Ahmed Shaikh \u2014 daily close, orders, khata, stock and team targets in one place.',url:location.href};if(navigator.share){navigator.share(d).catch(function(){})}else{copy(location.href,'Link copied. Paste it in WhatsApp.')}}
 
 function ferr(el,msg,go){if(!el)return;var id=el.id||'x';var n=el.parentNode.querySelector('.ferr[data-for="'+id+'"]');
   if(!n){n=document.createElement('small');n.className='ferr';n.setAttribute('data-for',id);el.insertAdjacentElement('afterend',n)}
