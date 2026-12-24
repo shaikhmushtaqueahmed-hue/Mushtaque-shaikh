@@ -5,59 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digital Sales Tools — Mushtaque Ahmed Shaikh | FMCG Sales Leader</title>
 <meta name="description" content="Free field-tested digital sales tools built by Mushtaque Ahmed Shaikh from 30+ years in FMCG: RouteClose CRM, Territory Town Routes, Trip Tracker and Delight Ledger Suite. Try them live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --navy:#0e1e3a; --navy2:#16294d; --gold:#d4a017; --gold2:#f0c040; --ink:#1c2733; --muted:#5a6b7d; --bg:#f6f7f9; --card:#ffffff; --green:#25d366; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
-  a { color:var(--navy); }
-  .wrap { max-width:1060px; margin:0 auto; padding:0 20px; }
-  header { background:var(--navy); color:#fff; padding:14px 0; position:sticky; top:0; z-index:10; }
-  header .wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-  .brand { font-weight:800; letter-spacing:.4px; font-size:17px; }
-  .brand span { color:var(--gold2); }
-  nav a { color:#dbe4f0; text-decoration:none; margin-left:18px; font-size:14px; }
-  nav a:hover { color:var(--gold2); }
-  .hero { background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#1d3a6b 100%); color:#fff; padding:64px 0 56px; }
-  .hero h1 { font-size:clamp(28px,5vw,44px); line-height:1.15; margin-bottom:14px; }
-  .hero h1 em { color:var(--gold2); font-style:normal; }
-  .hero p { color:#c9d6e8; font-size:18px; max-width:640px; margin-bottom:26px; }
-  .btn { display:inline-block; padding:13px 24px; border-radius:8px; text-decoration:none; font-weight:700; font-size:15px; margin-right:10px; margin-bottom:10px; }
-  .btn-gold { background:var(--gold); color:#141414; }
-  .btn-gold:hover { background:var(--gold2); }
-  .btn-wa { background:var(--green); color:#fff; }
-  .btn-ghost { border:1.5px solid #8fa3bd; color:#fff; }
-  .btn-ghost:hover { border-color:var(--gold2); color:var(--gold2); }
-  .stats { display:flex; flex-wrap:wrap; gap:14px; margin-top:34px; }
-  .stat { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:14px 18px; min-width:130px; }
-  .stat b { display:block; font-size:26px; color:var(--gold2); }
-  .stat span { font-size:13px; color:#c9d6e8; }
-  section { padding:56px 0; }
-  section h2 { font-size:28px; margin-bottom:8px; color:var(--navy); }
-  .sub { color:var(--muted); margin-bottom:28px; max-width:720px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
-  .card { background:var(--card); border:1px solid #e3e8ef; border-radius:14px; padding:26px; display:flex; flex-direction:column; }
-  .card .tag { display:inline-block; background:#fdf3d0; color:#7a5b00; font-size:12px; font-weight:700; padding:4px 10px; border-radius:20px; margin-bottom:12px; }
-  .card h3 { font-size:20px; margin-bottom:8px; color:var(--navy); }
-  .card p { color:var(--muted); font-size:15px; margin-bottom:12px; }
-  .card ul { list-style:none; margin-bottom:18px; }
-  .card ul li { font-size:14.5px; padding:5px 0 5px 22px; position:relative; }
-  .card ul li:before { content:"✓"; position:absolute; left:0; color:var(--gold); font-weight:800; }
-  .card .note { font-size:13px; color:#8a6d00; background:#fdf8e3; border-radius:8px; padding:8px 12px; margin-bottom:16px; }
-  .card .go { margin-top:auto; }
-  .btn-navy { background:var(--navy); color:#fff; }
-  .btn-navy:hover { background:var(--navy2); }
-  .services { background:#fff; border-top:1px solid #e3e8ef; border-bottom:1px solid #e3e8ef; }
-  .services ul { list-style:none; max-width:720px; }
-  .services ul li { padding:10px 0 10px 26px; position:relative; border-bottom:1px solid #eef1f4; }
-  .services ul li:before { content:"›"; position:absolute; left:4px; color:var(--gold); font-weight:800; font-size:20px; line-height:1.2; }
-  .contact-box { background:var(--navy); color:#fff; border-radius:16px; padding:34px; }
+  body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; color:#232946; background:#fff7ed; line-height:1.6; overflow-x:hidden; }
+  h1,h2,h3,.brand,.stat b { font-family:'Poppins','Inter',sans-serif; }
+  a { text-decoration:none; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+
+  /* ---------- top bar ---------- */
+  header { background:#1e1b4b; color:#fff; padding:14px 0; position:sticky; top:0; z-index:20; box-shadow:0 4px 18px rgba(30,27,75,.35); }
+  header .wrap { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .brand { font-weight:800; font-size:17px; letter-spacing:.3px; }
+  .brand .dot { color:#fbbf24; }
+  .brand span { background:linear-gradient(90deg,#fbbf24,#f472b6,#38bdf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  nav a { color:#e0e7ff; font-size:14px; font-weight:600; margin-left:18px; }
+  nav a:hover { color:#fbbf24; }
+
+  /* ---------- hero ---------- */
+  .hero { background:linear-gradient(120deg,#6d28d9 0%,#db2777 48%,#f97316 100%); color:#fff; padding:70px 0 90px; position:relative; overflow:hidden; }
+  .hero:before,.hero:after { content:""; position:absolute; border-radius:50%; opacity:.25; }
+  .hero:before { width:340px; height:340px; background:#fde68a; top:-120px; right:-60px; }
+  .hero:after { width:220px; height:220px; background:#67e8f9; bottom:-90px; left:-50px; }
+  .hero .wrap { position:relative; z-index:2; }
+  .pill-row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
+  .pill { background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:13px; font-weight:700; padding:7px 14px; border-radius:30px; }
+  .hero h1 { font-size:clamp(30px,5.4vw,52px); line-height:1.12; font-weight:900; margin-bottom:16px; text-shadow:0 3px 14px rgba(0,0,0,.25); }
+  .hero h1 .hi { color:#fde047; }
+  .hero p { color:#ffe4e6; font-size:18px; max-width:640px; margin-bottom:28px; }
+  .btn { display:inline-block; padding:14px 26px; border-radius:50px; font-weight:700; font-size:15px; margin-right:10px; margin-bottom:10px; box-shadow:0 6px 16px rgba(0,0,0,.22); transition:transform .15s ease; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn-yellow { background:#fbbf24; color:#3b2503; }
+  .btn-wa { background:#22c55e; color:#fff; }
+  .btn-white { background:#fff; color:#6d28d9; }
+
+  /* ---------- stats dashboard ---------- */
+  .dash { margin-top:-52px; position:relative; z-index:3; }
+  .dash-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .stat { border-radius:20px; padding:22px 18px; color:#fff; box-shadow:0 10px 24px rgba(0,0,0,.18); text-align:center; }
+  .stat b { display:block; font-size:34px; font-weight:800; line-height:1.1; }
+  .stat span { font-size:13.5px; font-weight:600; opacity:.95; }
+  .s1 { background:linear-gradient(135deg,#7c3aed,#a855f7); }
+  .s2 { background:linear-gradient(135deg,#0284c7,#38bdf8); }
+  .s3 { background:linear-gradient(135deg,#ea580c,#fbbf24); }
+  .s4 { background:linear-gradient(135deg,#db2777,#f472b6); }
+  @media (max-width:700px){ .dash-grid{grid-template-columns:repeat(2,1fr);} }
+
+  /* ---------- app preview window ---------- */
+  .preview { background:#fff; border-radius:24px; box-shadow:0 18px 40px rgba(109,40,217,.18); overflow:hidden; margin-top:26px; border:1px solid #ede9fe; }
+  .preview-bar { background:linear-gradient(90deg,#6d28d9,#db2777,#f97316); padding:12px 18px; display:flex; align-items:center; gap:8px; }
+  .preview-bar i { width:12px; height:12px; border-radius:50%; background:#fff; opacity:.85; display:block; }
+  .preview-bar b { color:#fff; font-family:'Poppins'; font-size:14px; margin-left:8px; }
+  .preview-bar span { margin-left:auto; color:#fff; font-size:12px; font-weight:700; background:rgba(255,255,255,.25); padding:4px 10px; border-radius:20px; }
+  .preview-body { padding:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .mini { border-radius:16px; padding:16px; color:#fff; }
+  .mini b { display:block; font-family:'Poppins'; font-size:24px; }
+  .mini span { font-size:13px; font-weight:600; }
+  .m1 { background:linear-gradient(135deg,#059669,#34d399); }
+  .m2 { background:linear-gradient(135deg,#2563eb,#60a5fa); }
+  .m3 { background:linear-gradient(135deg,#d97706,#fbbf24); }
+  .bars { padding:0 22px 22px; }
+  .bar-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; font-size:13px; font-weight:600; }
+  .bar-row label { width:74px; color:#6b7280; }
+  .bar-track { flex:1; background:#f3f4f6; border-radius:20px; height:14px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:20px; }
+  @media (max-width:700px){ .preview-body{grid-template-columns:1fr;} }
+
+  /* ---------- sections ---------- */
+  section { padding:60px 0 30px; }
+  section h2 { font-size:30px; font-weight:800; margin-bottom:8px; color:#1e1b4b; }
+  section h2 .accent { color:#db2777; }
+  .sub { color:#6b7280; margin-bottom:30px; max-width:720px; font-size:16px; }
+
+  /* ---------- product cards ---------- */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px; }
+  .card { background:#fff; border-radius:24px; overflow:hidden; box-shadow:0 12px 30px rgba(30,27,75,.12); display:flex; flex-direction:column; transition:transform .18s ease, box-shadow .18s ease; }
+  .card:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(30,27,75,.2); }
+  .card-top { padding:26px 24px 20px; color:#fff; }
+  .card-top .icon { width:64px; height:64px; border-radius:18px; background:rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+  .card-top .icon svg { width:34px; height:34px; }
+  .card-top .tag { display:inline-block; font-size:11.5px; font-weight:800; letter-spacing:1px; background:rgba(255,255,255,.25); padding:5px 11px; border-radius:20px; margin-bottom:10px; }
+  .card-top h3 { font-size:22px; font-weight:800; }
+  .c-violet .card-top { background:linear-gradient(135deg,#7c3aed,#c026d3); }
+  .c-teal .card-top { background:linear-gradient(135deg,#0d9488,#22d3ee); }
+  .c-orange .card-top { background:linear-gradient(135deg,#ea580c,#fbbf24); }
+  .c-pink .card-top { background:linear-gradient(135deg,#be185d,#fb7185); }
+  .card-body { padding:22px 24px 26px; display:flex; flex-direction:column; flex:1; }
+  .card-body p { color:#6b7280; font-size:15px; margin-bottom:14px; }
+  .card-body ul { list-style:none; margin-bottom:18px; }
+  .card-body ul li { font-size:14.5px; padding:5px 0 5px 26px; position:relative; }
+  .card-body ul li:before { content:"✔"; position:absolute; left:0; font-weight:800; }
+  .c-violet ul li:before { color:#7c3aed; }
+  .c-teal ul li:before { color:#0d9488; }
+  .c-orange ul li:before { color:#ea580c; }
+  .c-pink ul li:before { color:#be185d; }
+  .note { font-size:13px; color:#92400e; background:#fef3c7; border-radius:12px; padding:10px 13px; margin-bottom:18px; }
+  .go { margin-top:auto; }
+  .btn-app { display:block; text-align:center; padding:14px; border-radius:50px; color:#fff; font-weight:700; font-size:15px; box-shadow:0 6px 16px rgba(0,0,0,.2); }
+  .c-violet .btn-app { background:linear-gradient(90deg,#7c3aed,#c026d3); }
+  .c-teal .btn-app { background:linear-gradient(90deg,#0d9488,#06b6d4); }
+  .c-orange .btn-app { background:linear-gradient(90deg,#ea580c,#f59e0b); }
+  .c-pink .btn-app { background:linear-gradient(90deg,#be185d,#f43f5e); }
+
+  /* ---------- services ---------- */
+  .services { background:linear-gradient(180deg,#ede9fe,#fdf2f8); border-radius:28px; padding:36px 30px; }
+  .services ul { list-style:none; max-width:780px; }
+  .services ul li { background:#fff; border-radius:16px; padding:16px 18px; margin-bottom:12px; box-shadow:0 4px 14px rgba(30,27,75,.07); font-size:15.5px; }
+  .services ul li b { color:#6d28d9; }
+
+  /* ---------- contact ---------- */
+  .contact-box { background:linear-gradient(120deg,#0e7490,#7c3aed 55%,#db2777); border-radius:28px; padding:38px 32px; color:#fff; box-shadow:0 18px 40px rgba(12,116,144,.3); }
   .contact-box h2 { color:#fff; }
-  .contact-box p { color:#c9d6e8; margin-bottom:18px; }
-  .contact-box a { color:var(--gold2); }
-  .contact-lines { margin-bottom:22px; font-size:16px; line-height:2; }
-  footer { padding:28px 0; text-align:center; color:var(--muted); font-size:14px; }
-  footer b { color:var(--navy); letter-spacing:2px; }
-  @media (max-width:600px){ .hero{padding:44px 0 40px;} section{padding:40px 0;} }
+  .contact-box p { color:#e0e7ff; margin-bottom:20px; }
+  .contact-box a { color:#fde047; font-weight:600; }
+  .contact-lines { margin-bottom:24px; font-size:16px; line-height:2.1; }
+  footer { padding:34px 0 40px; text-align:center; color:#9ca3af; font-size:14px; }
+  footer b { color:#6d28d9; letter-spacing:2px; font-family:'Poppins'; }
+  @media (max-width:600px){ .hero{padding:50px 0 80px;} section{padding:44px 0 22px;} }
 </style>
 </head>
 <body>
@@ -75,101 +141,145 @@
 
 <div class="hero">
   <div class="wrap">
-    <h1>I built the tools I wished I had <em>in the field.</em></h1>
-    <p>Free digital sales tools from 30+ years of FMCG work — route planning, trip tracking, day-closing CRM and distributor khata. Built by a salesman, for salesmen. Try them live.</p>
-    <a class="btn btn-gold" href="#products">See the tools</a>
-    <a class="btn btn-wa" href="https://wa.me/923009310270" target="_blank" rel="noopener">WhatsApp me</a>
-    <a class="btn btn-ghost" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh" target="_blank" rel="noopener">My profile &amp; CV</a>
-    <div class="stats">
-      <div class="stat"><b>30+</b><span>Years in FMCG</span></div>
-      <div class="stat"><b>11</b><span>Companies</span></div>
-      <div class="stat"><b>62</b><span>Distributors managed</span></div>
-      <div class="stat"><b>28 / 28</b><span>Distributors on target</span></div>
+    <div class="pill-row">
+      <span class="pill">📱 App-style tools</span>
+      <span class="pill">🆓 Free to try</span>
+      <span class="pill">🇵🇰 Made for Pakistani field teams</span>
+    </div>
+    <h1>I built the tools I wished I had <span class="hi">in the field.</span></h1>
+    <p>Colourful, easy, phone-friendly sales tools from 30+ years of FMCG work — route planning, trip tracking, day-closing CRM and distributor khata. Built by a salesman, for salesmen. Try them live.</p>
+    <a class="btn btn-yellow" href="#products">🚀 See the tools</a>
+    <a class="btn btn-wa" href="https://wa.me/923009310270" target="_blank" rel="noopener">💬 WhatsApp me</a>
+    <a class="btn btn-white" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh" target="_blank" rel="noopener">My profile &amp; CV</a>
+  </div>
+</div>
+
+<div class="wrap dash">
+  <div class="dash-grid">
+    <div class="stat s1"><b>30+</b><span>Years in FMCG</span></div>
+    <div class="stat s2"><b>11</b><span>Companies</span></div>
+    <div class="stat s3"><b>62</b><span>Distributors managed</span></div>
+    <div class="stat s4"><b>28 / 28</b><span>Distributors on target</span></div>
+  </div>
+
+  <div class="preview">
+    <div class="preview-bar"><i></i><i></i><i></i><b>RouteClose — Today’s Dashboard</b><span>SAMPLE PREVIEW</span></div>
+    <div class="preview-body">
+      <div class="mini m1"><b>12 Orders</b><span>closed today</span></div>
+      <div class="mini m2"><b>PKR 48,500</b><span>recovery collected</span></div>
+      <div class="mini m3"><b>7 / 7</b><span>close checklist done</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar-row"><label>Grocery</label><div class="bar-track"><div class="bar-fill" style="width:86%;background:linear-gradient(90deg,#7c3aed,#c026d3);"></div></div><span>86%</span></div>
+      <div class="bar-row"><label>Biscuits</label><div class="bar-track"><div class="bar-fill" style="width:72%;background:linear-gradient(90deg,#0d9488,#22d3ee);"></div></div><span>72%</span></div>
+      <div class="bar-row"><label>Beverages</label><div class="bar-track"><div class="bar-fill" style="width:64%;background:linear-gradient(90deg,#ea580c,#fbbf24);"></div></div><span>64%</span></div>
     </div>
   </div>
 </div>
 
 <section id="products">
   <div class="wrap">
-    <h2>The products</h2>
-    <p class="sub">Four tools, all free to try. They run in your browser on your phone — no app store, no sign-up.</p>
+    <h2>The <span class="accent">products</span> 🎨</h2>
+    <p class="sub">Four tools, all free to try. They run in your browser on your phone — no app store, no sign-up. Pick a colour, tap, and start.</p>
     <div class="grid">
 
-      <div class="card">
-        <span class="tag">FLAGSHIP • DAY-CLOSING CRM</span>
-        <h3>RouteClose CRM</h3>
-        <p>Close every sales day cleanly — orders, recovery, stock and distributor ledgers in one place.</p>
-        <ul>
-          <li>Daily Close checklist (7 items)</li>
-          <li>Orders: bill, cash / cheque / bank, recovery</li>
-          <li>Distributors: stock in cartons, outstanding, ledger</li>
-          <li>14-day history and WhatsApp statements</li>
-          <li>Grocery, seafood, fruit, veg, apparel, biscuits, beverages</li>
-        </ul>
-        <div class="note">Opens behind a PIN gate — create your own PIN on first open. Your data stays on your phone.</div>
-        <div class="go"><a class="btn btn-navy" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh/crm.html" target="_blank" rel="noopener">Try RouteClose live →</a></div>
+      <div class="card c-violet">
+        <div class="card-top">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg></div>
+          <span class="tag">FLAGSHIP • DAY-CLOSING CRM</span>
+          <h3>RouteClose CRM</h3>
+        </div>
+        <div class="card-body">
+          <p>Close every sales day cleanly — orders, recovery, stock and distributor ledgers in one place.</p>
+          <ul>
+            <li>Daily Close checklist (7 items)</li>
+            <li>Orders: bill, cash / cheque / bank, recovery</li>
+            <li>Distributors: stock in cartons, outstanding, ledger</li>
+            <li>14-day history and WhatsApp statements</li>
+            <li>Grocery, seafood, fruit, veg, apparel, biscuits, beverages</li>
+          </ul>
+          <div class="note">🔒 Opens behind a PIN gate — create your own PIN on first open. Your data stays on your phone.</div>
+          <div class="go"><a class="btn-app" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh/crm.html" target="_blank" rel="noopener">Try RouteClose live →</a></div>
+        </div>
       </div>
 
-      <div class="card">
-        <span class="tag">ROUTE PLANNER</span>
-        <h3>Territory Town Routes</h3>
-        <p>Plan any town-to-town route with locked kilometres — the distance never changes mid-month.</p>
-        <ul>
-          <li>7 territories, 82 towns, 82 locked KMs</li>
-          <li>Any-town-to-any-town planner</li>
-          <li>Works offline once loaded</li>
-        </ul>
-        <div class="go"><a class="btn btn-navy" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh/routes.html" target="_blank" rel="noopener">Try Routes live →</a></div>
+      <div class="card c-teal">
+        <div class="card-top">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5.5-2.5v-13L9 7l6-2.5L20.5 7v13L15 17.5 9 20z"/><path d="M9 7v13M15 4.5v13"/><path d="M12 11.5c-1.5-1.6-2.5-2.7-2.5-4a2.5 2.5 0 0 1 5 0c0 1.3-1 2.4-2.5 4z"/></svg></div>
+          <span class="tag">ROUTE PLANNER</span>
+          <h3>Territory Town Routes</h3>
+        </div>
+        <div class="card-body">
+          <p>Plan any town-to-town route with locked kilometres — the distance never changes mid-month.</p>
+          <ul>
+            <li>7 territories, 82 towns, 82 locked KMs</li>
+            <li>Any-town-to-any-town planner</li>
+            <li>Works offline once loaded</li>
+          </ul>
+          <div class="go"><a class="btn-app" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh/routes.html" target="_blank" rel="noopener">Try Routes live →</a></div>
+        </div>
       </div>
 
-      <div class="card">
-        <span class="tag">FIELD TRACKER</span>
-        <h3>Trip Tracker</h3>
-        <p>Track field trips without any login — trips, dispatcher mode and documents, all on your phone.</p>
-        <ul>
-          <li>No login, no account needed</li>
-          <li>Full and Dispatcher modes, driver consent</li>
-          <li>Documents scan; data stays on your phone</li>
-        </ul>
-        <div class="go"><a class="btn btn-navy" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh/trip.html" target="_blank" rel="noopener">Try Trip Tracker live →</a></div>
+      <div class="card c-orange">
+        <div class="card-top">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v10"/><path d="M18 9h2.5a1.5 1.5 0 0 1 1.5 1.5V15a1 1 0 0 1-1 1H18"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/><path d="M9.3 17.5h6.4"/></svg></div>
+          <span class="tag">FIELD TRACKER</span>
+          <h3>Trip Tracker</h3>
+        </div>
+        <div class="card-body">
+          <p>Track field trips without any login — trips, dispatcher mode and documents, all on your phone.</p>
+          <ul>
+            <li>No login, no account needed</li>
+            <li>Full and Dispatcher modes, driver consent</li>
+            <li>Documents scan; data stays on your phone</li>
+          </ul>
+          <div class="go"><a class="btn-app" href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh/trip.html" target="_blank" rel="noopener">Try Trip Tracker live →</a></div>
+        </div>
       </div>
 
-      <div class="card">
-        <span class="tag">KHATA &amp; INVOICING</span>
-        <h3>Delight Ledger Suite</h3>
-        <p>Distributor khata and invoicing, built for Delight Confectionery Works, Khairpur &amp; Sukkur.</p>
-        <ul>
-          <li>Per-distributor khata with printable invoices</li>
-          <li>Payments, returns, discounts, advances</li>
-          <li>Distributor-to-distributor len-den, daily hisaab</li>
-          <li>WhatsApp statements, backup file &amp; Excel CSV</li>
-        </ul>
-        <div class="note">This page does not auto-save — download Backup after work and Restore it next time.</div>
-        <div class="go"><a class="btn btn-navy" href="https://muse.ai/s/delight-ledger-suite-rxv6xsx0xrxgxik0h/3GTuy39oY5QGU9QRmF14tzLRTDlhMgOhR1k0kLNHtuk" target="_blank" rel="noopener">Try Delight Ledger live →</a></div>
+      <div class="card c-pink">
+        <div class="card-top">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></div>
+          <span class="tag">KHATA &amp; INVOICING</span>
+          <h3>Delight Ledger Suite</h3>
+        </div>
+        <div class="card-body">
+          <p>Distributor khata and invoicing, built for Delight Confectionery Works, Khairpur &amp; Sukkur.</p>
+          <ul>
+            <li>Per-distributor khata with printable invoices</li>
+            <li>Payments, returns, discounts, advances</li>
+            <li>Distributor-to-distributor len-den, daily hisaab</li>
+            <li>WhatsApp statements, backup file &amp; Excel CSV</li>
+          </ul>
+          <div class="note">💾 This page does not auto-save — download Backup after work and Restore it next time.</div>
+          <div class="go"><a class="btn-app" href="https://muse.ai/s/delight-ledger-suite-rxv6xsx0xrxgxik0h/3GTuy39oY5QGU9QRmF14tzLRTDlhMgOhR1k0kLNHtuk" target="_blank" rel="noopener">Try Delight Ledger live →</a></div>
+        </div>
       </div>
 
     </div>
   </div>
 </section>
 
-<section id="services" class="services">
+<section id="services">
   <div class="wrap">
-    <h2>Services</h2>
-    <p class="sub">Sales &amp; distributor management consultancy — from a man who has done it, not just taught it.</p>
-    <ul>
-      <li><strong>Distribution setup</strong> — appointing distributors and building route-to-market from scratch.</li>
-      <li><strong>Territory development</strong> — opening new towns and turning around high-challenge territories.</li>
-      <li><strong>Team coaching</strong> — field training for sales officers and supervisors.</li>
-      <li><strong>Sales mentoring</strong> — practical, hands-on guidance for distributors and small FMCG businesses.</li>
-    </ul>
-    <p style="margin-top:20px;"><a class="btn btn-wa" href="https://wa.me/923009310270" target="_blank" rel="noopener">Ask on WhatsApp</a></p>
+    <div class="services">
+      <h2>Services <span class="accent">🤝</span></h2>
+      <p class="sub">Sales &amp; distributor management consultancy — from a man who has done it, not just taught it.</p>
+      <ul>
+        <li>🏭 <b>Distribution setup</b> — appointing distributors and building route-to-market from scratch.</li>
+        <li>🗺️ <b>Territory development</b> — opening new towns and turning around high-challenge territories.</li>
+        <li>👥 <b>Team coaching</b> — field training for sales officers and supervisors.</li>
+        <li>🎯 <b>Sales mentoring</b> — practical, hands-on guidance for distributors and small FMCG businesses.</li>
+      </ul>
+      <p style="margin-top:20px;"><a class="btn btn-wa" href="https://wa.me/923009310270" target="_blank" rel="noopener">💬 Ask on WhatsApp</a></p>
+    </div>
   </div>
 </section>
 
 <section id="contact">
   <div class="wrap">
     <div class="contact-box">
-      <h2>Contact</h2>
+      <h2>Contact 📞</h2>
       <p>Open to senior FMCG sales roles (Regional / Area Sales Manager), distribution and business development — and to helping distributors and small businesses run better.</p>
       <div class="contact-lines">
         📞 0300 9310270 &nbsp;•&nbsp; 0333 7588350<br>
@@ -178,7 +288,7 @@
         ▶️ <a href="https://www.youtube.com/@mashproductionsofficial" target="_blank" rel="noopener">YouTube — MASH PRODUCTIONS</a><br>
         🌐 <a href="https://shaikhmushtaqueahmed-hue.github.io/Mushtaque-shaikh" target="_blank" rel="noopener">Full profile &amp; CV</a>
       </div>
-      <a class="btn btn-wa" href="https://wa.me/923009310270" target="_blank" rel="noopener">WhatsApp: 0300 9310270</a>
+      <a class="btn btn-wa" href="https://wa.me/923009310270" target="_blank" rel="noopener">💬 WhatsApp: 0300 9310270</a>
     </div>
   </div>
 </section>
